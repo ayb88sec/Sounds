@@ -312,7 +312,7 @@ svg.road{position:absolute;inset:0;width:100%;height:100%}
 #wq{top:14.5cqh;font-size:6.4cqh}
 /* narrow or square screens (preview panes, split view): the top bar keeps icons only so nothing overlaps */
 @container (max-aspect-ratio: 13/10){
-  #wbar #wstk2,#wbar #whw{font-size:0;width:10cqh;padding:0;justify-content:center}
+  #wbar #wstk2,#wbar #whw,#wbar #wst{font-size:0;width:10cqh;padding:0;justify-content:center}
   #wkid{max-width:34cqh}
   #wq{top:14cqh;font-size:5cqh}
 }
@@ -348,6 +348,14 @@ svg.road{position:absolute;inset:0;width:100%;height:100%}
 #road .apfal{position:absolute;left:1.5cqh;bottom:1cqh;width:calc(var(--u)*40);z-index:4;transform-origin:50% 100%}
 #road .apfal img{width:100%;display:block;filter:drop-shadow(0 1.2cqh 1cqh rgba(90,45,5,.25))}
 .apfal.hop{animation:hhop .55s var(--bounce)}
+#shelf{position:absolute;left:calc(var(--u)*40);right:4cqh;top:17cqh;bottom:5cqh;display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*30)));gap:4cqh;justify-content:center;align-content:center;z-index:3}
+#shelf .book{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink);-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;animation:popin .45s var(--bounce) both}
+#shelf .book span{display:block;width:100%;aspect-ratio:3/4;border-radius:2.4cqh 4cqh 4cqh 2.4cqh;overflow:hidden;border-inline-start:1.6cqh solid #8a4b14;box-shadow:0 1.2cqh 0 #c9934d,0 2.4cqh 3cqh rgba(110,60,10,.3);background:#fffdf7}
+#shelf .book img{width:100%;height:100%;object-fit:cover;display:block}
+#shelf .book b{margin-top:2.6cqh;padding:1cqh 2.4cqh;border-radius:99px;background:var(--card);box-shadow:0 .6cqh 0 #e0bf86;font-weight:800;font-size:calc(var(--u)*3.4);line-height:1.2;text-align:center}
+#shelf .book:active{transform:scale(.95)}#shelf .book.go{animation:bhit .45s var(--bounce)}
+#map #wbar #wst{width:calc(var(--u)*20)!important;justify-content:center}
+#map #wbar #wst img{width:calc(var(--u)*6.6)!important;height:auto!important;margin:0}
 #road #cards{position:absolute;left:calc(var(--u)*40);right:3cqh;top:18cqh;bottom:5cqh;display:grid;grid-template-columns:repeat(var(--n),minmax(0,calc(var(--u)*30)));gap:3cqh 3cqh;justify-content:center;align-content:center;z-index:3}
 .gcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;aspect-ratio:1/1.05;padding:2.2cqh 1.6cqh 2.4cqh;border-radius:4cqh;
   background:linear-gradient(#fffaf0,#fbe6c0);border:.45cqh solid #fffdf5;box-shadow:0 1cqh 0 #e0bf86,0 2cqh 3cqh rgba(110,70,15,.28),inset 0 .4cqh 0 #fff;color:#13275a;animation:popup2 .45s var(--bounce) backwards}
@@ -527,11 +535,13 @@ const PLAYIC={};const GIRL=!(NAJMA.me&&NAJMA.me.gender==="m");{const rb=t=>(ROWS
 {const MV=["wsSens","wsFoc","wsMaze","wsBwl"],nr=ROWS.find(r=>r.t==="✏️ اسمي · My name");ROWS.forEach(r=>{if(r===nr)return;r.apps=r.apps.filter(a=>{if(MV.includes(a.id)){nr.apps.push(a);return false}return true})})}
 /* Grade 1 school worksheets: only children set to Grade 1 (the parent preview sees everything) */
 /* 📖 storybook (2026-11-21): only for the children the parent turns it on for in the portal */
-{const rb=t=>(ROWS.find(r=>r.t===t)||{apps:[]}).apps;PLAYIC.p_storymoh="l_book";PLAYIC.p_storyalya="l_book";PLAYIC.p_storynoura="l_book";PLAYIC.p_storysara="l_book";rb("✏️ اسمي · My name").unshift({id:"p_storysara",href:"story-sara.html",glyph:"",name:"سارة ومغامرة مملكة قوس قزح",sub:"",bg:"",key:"story_sara",total:1});rb("✏️ اسمي · My name").unshift({id:"p_storynoura",href:"story-noura.html",glyph:"",name:"نورة وسرّ المملكة الذهبية",sub:"",bg:"",key:"story_noura",total:1});rb("✏️ اسمي · My name").unshift({id:"p_storyalya",href:"story-alya.html",glyph:"",name:"عليا وسرّ الصديقة الجديدة",sub:"",bg:"",key:"story_alya",total:1});
- rb("✏️ اسمي · My name").unshift({id:"p_storymoh",href:"story-moh.html",glyph:"",name:"محمد وشجاعة البحر",sub:"",bg:"",key:"story_moh",total:1});
+/* 📚 the stories live on their own bookshelf (القصص button on the home bar), not inside عالمي (user 2026-11-28) */
+const STORYL=[],COVER={p_storymoh:"img/story/moh/approved.webp",p_storyalya:"img/story/alya-rw/rh4_first.jpg",p_storynoura:"img/story/noura/n1_first.jpg",p_storysara:"img/story/sara/s1_first.jpg"};
+{const rb=t=>(ROWS.find(r=>r.t===t)||{apps:[]}).apps;PLAYIC.p_storymoh="l_book";PLAYIC.p_storyalya="l_book";PLAYIC.p_storynoura="l_book";PLAYIC.p_storysara="l_book";STORYL.unshift({id:"p_storysara",href:"story-sara.html",glyph:"",name:"سارة ومغامرة مملكة قوس قزح",sub:"",bg:"",key:"story_sara",total:1});STORYL.unshift({id:"p_storynoura",href:"story-noura.html",glyph:"",name:"نورة وسرّ المملكة الذهبية",sub:"",bg:"",key:"story_noura",total:1});STORYL.unshift({id:"p_storyalya",href:"story-alya.html",glyph:"",name:"عليا وسرّ الصديقة الجديدة",sub:"",bg:"",key:"story_alya",total:1});
+ STORYL.unshift({id:"p_storymoh",href:"story-moh.html",glyph:"",name:"محمد وشجاعة البحر",sub:"",bg:"",key:"story_moh",total:1});
  NAJMA.settings.apps=NAJMA.settings.apps||{};if(!(NAJMA.me&&(NAJMA.me.preview||NAJMA.me.mamaKid))&&NAJMA.settings.apps.story_moh!==true)NAJMA.settings.apps.p_storymoh=false;if(!(NAJMA.me&&(NAJMA.me.preview||NAJMA.me.mamaKid))&&NAJMA.settings.apps.story_alya!==true)NAJMA.settings.apps.p_storyalya=false;if(!(NAJMA.me&&(NAJMA.me.preview||NAJMA.me.mamaKid))&&NAJMA.settings.apps.story_noura!==true)NAJMA.settings.apps.p_storynoura=false;if(!(NAJMA.me&&(NAJMA.me.preview||NAJMA.me.mamaKid))&&NAJMA.settings.apps.story_sara!==true)NAJMA.settings.apps.p_storysara=false}
 if(NAJMA.me&&!NAJMA.me.preview&&NAJMA.me.grade!=="G1"){NAJMA.settings.apps=NAJMA.settings.apps||{};["p_endings","p_plants"].forEach(k=>NAJMA.settings.apps[k]=false)}
-const MATHIDS=["math","wsCnt","wsNum","wsMath","wsCntAr","wsNumAr","wsMathAr","p_ducks","p_scoops","p_hands","p_balance","p_sizes","p_shapesreal"],MATH_EN=["math","wsCnt","wsNum","wsMath"],MATH_AR=["math","wsCntAr","wsNumAr","wsMathAr","p_ducks","p_scoops","p_hands","p_balance","p_sizes","p_shapesreal"];const CATS={hw:{t:"الواجب",e:"Homework",ic:"nav_hw",apps:HWL},uae:{t:"بلادي الإمارات",e:"My UAE",ic:"ap_uae",apps:rowBy("🔤 العربية").filter(a=>a.id==="uae")},ar:{t:"العربية",e:"Arabic",ic:"cat_ar",apps:rowBy("🔤 العربية").filter(a=>a.id!=="uae")},deen:{t:"ديني",e:"Islam",ic:"cat_deen",apps:rowBy("🕌 ديني")},en:{t:"English",e:"اللغة الإنجليزية",ic:"cat_en",apps:rowBy("🇬🇧 English").concat(rowBy("🔷 Maths").filter(a=>!MATHIDS.includes(a.id)))},math:{t:"Maths",e:"Maths",ic:"cat_num",apps:rowBy("🔷 Maths").filter(a=>MATH_AR.includes(a.id))},mathen:{t:"Maths",e:"Maths",ic:"cat_num",apps:rowBy("🔷 Maths").filter(a=>MATH_EN.includes(a.id))},name:{t:"اسمي",e:"My Name",ic:"ap_name",apps:rowBy("✏️ اسمي · My name")}};
+const MATHIDS=["math","wsCnt","wsNum","wsMath","wsCntAr","wsNumAr","wsMathAr","p_ducks","p_scoops","p_hands","p_balance","p_sizes","p_shapesreal"],MATH_EN=["math","wsCnt","wsNum","wsMath"],MATH_AR=["math","wsCntAr","wsNumAr","wsMathAr","p_ducks","p_scoops","p_hands","p_balance","p_sizes","p_shapesreal"];const CATS={hw:{t:"الواجب",e:"Homework",ic:"nav_hw",apps:HWL},uae:{t:"بلادي الإمارات",e:"My UAE",ic:"ap_uae",apps:rowBy("🔤 العربية").filter(a=>a.id==="uae")},ar:{t:"العربية",e:"Arabic",ic:"cat_ar",apps:rowBy("🔤 العربية").filter(a=>a.id!=="uae")},deen:{t:"ديني",e:"Islam",ic:"cat_deen",apps:rowBy("🕌 ديني")},en:{t:"English",e:"اللغة الإنجليزية",ic:"cat_en",apps:rowBy("🇬🇧 English").concat(rowBy("🔷 Maths").filter(a=>!MATHIDS.includes(a.id)))},math:{t:"Maths",e:"Maths",ic:"cat_num",apps:rowBy("🔷 Maths").filter(a=>MATH_AR.includes(a.id))},mathen:{t:"Maths",e:"Maths",ic:"cat_num",apps:rowBy("🔷 Maths").filter(a=>MATH_EN.includes(a.id))},name:{t:"اسمي",e:"My Name",ic:"ap_name",apps:rowBy("✏️ اسمي · My name")},st:{t:"القصص",e:"Stories",ic:"l_book",apps:STORYL}};
 let stars=0,full=0;{const seen=new Set();ROWS.forEach(r=>r.apps.filter(visA).forEach(a=>{const n=a.total?Math.min(count(a.key),a.total):0;if(a.total&&!seen.has(a.key)){seen.add(a.key);stars+=n;if(n>=a.total)full++}}))}
 const hwN=HWL.filter(visA).length;
 /* ===== new look: one world, the falcon guides, every lesson is a stop on its place's road ===== */
@@ -541,7 +551,7 @@ const V="img/v2/",pic=n=>`<img src="${V}${n}.webp" alt="">`,APP=$("#app");
 const AD=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 let ROT=false;/* landscape only: held upright, landscape.js asks to turn the device */
 const PLACE={ar:{p:"p_fort",bg:"bg_fort",c:"#177a52",name:"العربية",lang:"ar"},en:{p:"p_library",bg:"bg_library",c:"#2567c9",name:"English",lang:"en"},deen:{p:"p_mosque",bg:"bg_mosque",c:"#8a5a0c",name:"ديني",lang:"ar"},
-  math:{p:"p_souq",bg:"bg_souq",c:"#b8500a",name:"الرياضيات",lang:"ar"},mathen:{p:"p_souq",bg:"bg_souq",c:"#b8500a",name:"Maths",lang:"en"},uae:{p:"p_dhow",bg:"bg_harbour",c:"#a8281f",name:"بلادي",lang:"ar"},name:{p:"p_tent",bg:"bg_tent",c:"#6a45b8",name:"عالمي",lang:"ar"},hw:{bg:"pl_ar",c:"#c2410c",name:"واجب اليوم",lang:"ar"}};
+  math:{p:"p_souq",bg:"bg_souq",c:"#b8500a",name:"الرياضيات",lang:"ar"},mathen:{p:"p_souq",bg:"bg_souq",c:"#b8500a",name:"Maths",lang:"en"},uae:{p:"p_dhow",bg:"bg_harbour",c:"#a8281f",name:"بلادي",lang:"ar"},name:{p:"p_tent",bg:"bg_tent",c:"#6a45b8",name:"عالمي",lang:"ar"},hw:{bg:"pl_ar",c:"#c2410c",name:"واجب اليوم",lang:"ar"},st:{bg:"pl_ar",c:"#8a4b14",name:"القصص",lang:"ar"}};
 /* one matching picture for every lesson */
 const LI={sounds:"e_sound",cvc:"e_abc",sent:"a_book",writeEn:"e_write",numEn:"m_123",numAr:"a_num",colorsEn:"e_palette",colorsAr:"a_palette",days:"d_cal",daysAr:"a_time",months:"d_cal",monthsAr:"a_time",clock:"m_clock",clockAr:"a_time",shapes:"m_shapes",math:"m_plus",arabic:"a_letters",spell:"a_book",uae:"l_flag",islam:"d_pillars",iman:"l_lantern",quran:"d_quran",duas:"d_dua",name:"l_name",exam:"l_task",lsAkh:"d_mat",lsTah:"d_mat",
  wsFin:"e_write",wsAbc:"e_abc",wsShp:"m_shapes",wsCnt:"m_123",wsNum:"l_abacus",wsMath:"m_plus",wsCntAr:"m_123",wsNumAr:"l_abacus",wsMathAr:"m_plus",wsFinAr:"a_letters",wsArPic:"a_book",wsSens:"l_sight",wsSea:"l_dice",wsFoc:"l_puzzle",wsMaze:"l_cards",wsBwl:"l_colors",wsAkh:"d_dua",wsNium:"d_pillars"};
@@ -619,11 +629,11 @@ function drawMap(){const M=$("#map"),me=NAJMA.me,A="img/approved/",R=A+"mockup/"
   /* hero: separate approved pieces. Only the selected child stands with the falcon (girl left, boy right) */
   const kid=heroKid();
   h+=`<div id="hero" style="${box(490,473,712,452)}">${kid?`<img class="hk hk-${kid}" src="img/approved/character-${kid==="m"?"boy":"girl"}.webp" alt="">`:""}<img class="hs" src="img/approved/welcome-sign.webp" alt=""><img class="hf" src="img/approved/mascot-falcon.webp" alt=""><b>هيا نتعلم</b><button id="hfal" aria-label="الصقر"></button></div></div>`;
-  h+=`<div class="falcon" id="wf" data-f="wave"><img alt=""></div><div id="wbar"><span class="pill" id="wstars"><img src="${A}reward-star.webp" alt=""><span>${stars}</span></span><button class="pill" id="wstk2" aria-label="ألبوم الملصقات"><img src="${A}icon-rewards.webp" alt="">ألبوم الملصقات</button><button class="pill" id="whw" aria-label="الواجبات"><img src="${A}icon-homework.webp" alt="">الواجبات${hwN?`<i id="hwn">${AD(hwN)}</i>`:""}</button></div>
+  h+=`<div class="falcon" id="wf" data-f="wave"><img alt=""></div><div id="wbar"><span class="pill" id="wstars"><img src="${A}reward-star.webp" alt=""><span>${stars}</span></span><button class="pill" id="wstk2" aria-label="ألبوم الملصقات"><img src="${A}icon-rewards.webp" alt="">ألبوم الملصقات</button><button class="pill" id="whw" aria-label="الواجبات"><img src="${A}icon-homework.webp" alt="">الواجبات${hwN?`<i id="hwn">${AD(hwN)}</i>`:""}</button>${vis("st").length?`<button class="pill" id="wst" aria-label="القصص"><img src="img/approved/learning-book.webp" alt="">القصص</button>`:""}</div>
     <button class="pill" id="wkid"><span dir="auto">${me&&!me.preview?(me.nameAr||me.name):"مستكشف صغير"}</span>${me&&!me.preview&&me.avatar?`<span class="av" style="background:${me.color||"#ffd23f"}">${NAJMA_AV(me.avatar)}</span>`:`<span class="av avmk"><img src="${A}mascot-falcon.webp" alt=""></span>`}</button>`;
   M.innerHTML=h;const wf=$("#wf");wf.style.left=HOME[0];wf.style.bottom=HOME[1];falcon(wf,"wave");flying=false;
   $("#hfal").onclick=()=>{const g=$("#hero");g.classList.remove("hop");void g.offsetWidth;g.classList.add("hop");speak("هلا! شو بنتعلم اليوم؟","ar")};
-  $("#wstk2").onclick=()=>{sTap();location.hash="c=stk"};$("#whw").onclick=()=>{sTap();location.hash="c=hw"};$("#wkid").onclick=()=>{sTap();$("#kidsOv").classList.add("on")};
+  $("#wstk2").onclick=()=>{sTap();location.hash="c=stk"};$("#whw").onclick=()=>{sTap();location.hash="c=hw"};if($("#wst"))$("#wst").onclick=()=>{sTap();speak("القصص","ar");location.hash="c=st"};$("#wkid").onclick=()=>{sTap();$("#kidsOv").classList.add("on")};
   M.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>flyTo(b.dataset.k))}
 /* the selected child's character: the parent's boy/girl choice or the child's character picture (profile.js); never guessed from the name */
 function heroKid(){const me=window.NAJMA&&NAJMA.me;const g=me&&!me.preview&&me.gender;return g==="m"||g==="f"?g:""}
@@ -696,13 +706,19 @@ const APM={a_letters:"learning-book",l_blocks:"learning-book",a_book:"learning-w
   d_pillars:"learning-lantern",l_pillars:"learning-lantern",l_lantern:"learning-lantern",d_quran:"learning-quran",l_quran:"learning-quran",d_dua:"learning-dua",l_dua:"learning-dua",d_mat:"learning-book",l_flag:"village-dhow"};
 const apic=n=>APM[n]?`<img src="img/approved/${APM[n]}.webp" alt="">`:pic(n);
 /* each place's own scene plate */
-const SCN={mathen:"scene-english-maths",ar:"scene-arabic-fort",en:"scene-english-library",deen:"scene-islam-mosque",math:"scene-maths-souq",uae:"scene-uae-harbour",name:"scene-name-majlis",hw:"scene-arabic-fort"};
+const SCN={mathen:"scene-english-maths",ar:"scene-arabic-fort",en:"scene-english-library",deen:"scene-islam-mosque",math:"scene-maths-souq",uae:"scene-uae-harbour",name:"scene-name-majlis",hw:"scene-arabic-fort",st:"scene-english-library"};
 function drawRoad(k){const s=PLACE[k],A=$("#roadarea"),R=GROUPS[k];document.documentElement.style.setProperty("--ac",s.c);$("#roadtitle").textContent=s.name;
   $$(".starcount").forEach(e=>e.textContent=String(stars));closeG();
   const G=groupsOf(k),bg=$("#roadbg");bg.src=`img/approved/${SCN[k]||"background-lesson"}.webp`;bg.style.objectPosition="center";bg.style.display="";
   const FAL=`<button class="apfal" id="roadfal" aria-label="الصقر"><img src="img/approved/mascot-falcon.webp" alt=""></button>`;
   const hopF=()=>{const f=$("#roadfal");if(!f)return;f.classList.remove("hop");void f.offsetWidth;f.classList.add("hop")};
   if(!G.length){A.innerHTML=`${FAL}<div class="card" id="empty">${k==="hw"?"لا يوجد واجب اليوم":"لا يوجد شيء هنا بعد"}</div>`;$("#roadfal").onclick=hopF;return}
+  /* 📚 bookshelf: one big cover per book this child may read */
+  if(k==="st"){A.innerHTML=`${FAL}<div id="shelf" style="--n:${Math.min(4,G.length)}"></div>`;const S=$("#shelf");
+    G.flatMap(g=>g.L).forEach(a=>{const el=document.createElement("a");el.className="book";el.href=a.href;
+      el.innerHTML=`<span><img src="${COVER[a.id]||"img/approved/learning-book.webp"}" alt=""></span><b dir="auto">${a.name}</b>`;
+      el.onclick=e=>{e.preventDefault();sPop();speak(a.name,"ar");el.classList.add("go");setTimeout(()=>open1(k,a.href),350)};S.appendChild(el)});
+    $("#roadfal").onclick=()=>{hopF();speak("اختر قصة","ar")};return}
   /* عالمي: every activity as its own big picture card on the first page (user 2026-11-20) */
   /* the maths buildings too: every game as its own icon, no cards inside cards (user 2026-11-20) */
   if(k==="name"||k==="math"||k==="mathen"){const AN={numEn:"الأرقام",shapes:"الأشكال",clock:"الساعة"},L=G.flatMap(g=>g.L).map(a=>k==="math"&&AN[a.id]?Object.assign({},a,{name:AN[a.id]}):a);const big=L.length<=15;A.innerHTML=`${FAL}<div id="flat" class="flatAll${big?"":" many"}" style="--n:${big?Math.min(5,Math.ceil(L.length/3)):Math.ceil(L.length/4)}"></div>`;const F=$("#flat");L.forEach(a=>F.appendChild(lessonEl(k,a)));
@@ -731,7 +747,7 @@ $("#rback").onclick=()=>{sTap();const R=$("#road"),fr=(location.hash.match(/from
 
 function route(){const bo=$("#board");if(bo)bo.classList.remove("on");clearInterval(boardT);closeG();const m=location.hash.match(/c=(\w+)/),all=m&&m[1]==="all",stk=m&&m[1]==="stk",k=m&&PLACE[m[1]]?m[1]:null;
   /* a place with a single lesson has no menu of its own (the village opens the lesson directly), so coming back lands on the village, not an empty screen (user 2026-11-18) */
-  if(k&&k!=="hw"&&vis(k).length===1){try{sessionStorage.removeItem("najma:v2c")}catch(e){}history.replaceState(null,"",location.pathname);return route()}
+  if(k&&k!=="hw"&&k!=="st"&&vis(k).length===1){try{sessionStorage.removeItem("najma:v2c")}catch(e){}history.replaceState(null,"",location.pathname);return route()}
   const M=$("#map"),R=$("#road"),AL=$("#all");M.classList.remove("zoomin","zoomout");R.classList.remove("enter");
   M.classList.toggle("on",!k&&!all&&!stk);R.classList.toggle("on",!!k);AL.classList.toggle("on",!!all);$("#stk").classList.toggle("on",!!stk);
   if(stk)drawStk();else if(all)drawAll();else if(k){drawRoad(k);if(ENTER==="in"){void R.offsetWidth;R.classList.add("enter")}}
