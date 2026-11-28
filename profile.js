@@ -276,5 +276,5 @@ window.NAJMA.aiSay=function(text,lang,rate){const id=++aiRun;if(aiA){aiA.onended
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{
     /* 📶 online: nothing is kept for offline use (less space); 💾 offline: the apps are saved on the iPad */
     if(ONLINE){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}
-    else navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+    else navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{if(r.active)r.active.postMessage("najma:fill-art")}).catch(()=>{})})}
 })();
