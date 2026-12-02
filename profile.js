@@ -30,9 +30,10 @@
     /* iPhone/iPad: a Home Screen app has its own storage and only keeps the address it was saved from,
        so the link stays in the address until the app is opened from the Home Screen */
     if(STANDALONE)history.replaceState(null,"",location.pathname)}
-  if(!STANDALONE&&/home\.html$/.test(location.pathname)&&G.call(localStorage,"najma:lock")){
+  /* the child's details stay in the address on the home page and the world page, so Add to Home Screen saves this child's app */
+  if(!STANDALONE&&/(home|world)\.html$/.test(location.pathname)&&G.call(localStorage,"najma:lock")){
     const q=new URLSearchParams();const d=G.call(localStorage,"najma:dev");if(d)q.set("dev",d);q.set("key",G.call(localStorage,"najma:key")||"");q.set("kid",G.call(localStorage,"najma:lock"));
-    history.replaceState(null,"",location.pathname+"?"+q.toString())}
+    history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash)}
   /* a child's iPad is locked to that child: no switching, no seeing siblings */
   const LOCK=G.call(localStorage,"najma:lock");if(LOCK)SET.call(localStorage,"najma:cur",LOCK);
   let profiles=[];try{profiles=JSON.parse(G.call(localStorage,"najma:profiles")||"[]")}catch(e){}
