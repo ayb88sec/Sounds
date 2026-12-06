@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <script src="supa.js"></script>
-<script src="profile.js"></script><script src="landscape.js"></script>
+<script src="profile.js"></script><script src="data/paint-mosaics.js"></script><script src="landscape.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-n.png"><link rel="icon" href="icon-n.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>نجمة</title>
@@ -195,9 +195,138 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 /* paint */
 #paint{flex:1;display:flex;gap:16px;align-items:center;justify-content:center;min-height:0}
 #paint canvas{max-height:100%;max-width:78%;background:#fff;border-radius:24px;box-shadow:0 8px 24px rgba(120,70,20,.18);touch-action:none}
-.pal{display:grid;grid-template-columns:repeat(2,64px);gap:10px}
-.pal button{width:64px;height:64px;border-radius:50%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.15);transition:transform .14s}
-.pal button.on{transform:scale(1.15);box-shadow:0 0 0 5px #fff,0 0 0 9px var(--ink)}
+.pal{display:grid;grid-template-columns:repeat(2,56px);gap:11px}
+.pal button{width:56px;height:56px;border-radius:50%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.15);transition:transform .14s}
+.pal button[aria-pressed="true"]{transform:scale(1.06);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+#paint canvas[hidden],.paint-actions [hidden]{display:none}
+.paint-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0 4px}
+.paint-actions .btn{font-size:22px;min-height:48px;padding:5px 17px;--c:#fff3d6;color:#3a2512}
+.paint-actions .btn:disabled{opacity:.64;cursor:default}
+.paint-actions #paint-choose,.paint-actions #paint-zoom{color:#174454}
+.paint-actions #fin{--c:#2f9a57;color:#fff}
+.pal button:focus-visible,.paint-actions button:focus-visible{outline:3px solid #13275a;outline-offset:6px}
+.paint-status:not(.paint-error){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.paint-error{position:absolute;inset:45% 25% auto;text-align:center;background:#fff3d6;border-radius:20px;padding:16px;font-weight:800}
+@media(prefers-reduced-motion:reduce){.pal button{transition:none}}
+
+.paint-gallery{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 18px 22px;display:flex;flex-direction:column;gap:16px}
+.paint-gallery [hidden]{display:none}
+.paint-switch{display:flex;align-self:center;gap:6px;padding:6px;border:2px solid #fffdf7;border-radius:999px;background:#fff5d8;box-shadow:0 4px #deb986}
+.paint-switch button{min-height:49px;display:flex;align-items:center;gap:10px;border-radius:999px;padding:3px 20px;color:#183550;font-size:23px;font-weight:800;white-space:nowrap}
+.paint-switch button[aria-pressed="true"]{color:#fff;background:linear-gradient(#3fb5a6,var(--nj-teal2,#1f7f74))}
+.paint-mosaics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.paint-challenge{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:17px;text-align:start;padding:8px;min-height:183px;border:3px solid #fffdf2;border-radius:25px;background:linear-gradient(155deg,#fffdf1,#ffe6ad);box-shadow:0 5px #d1a568;color:#173149;transition:transform .15s var(--ease)}
+.paint-challenge:active,.paint-pages button:active{transform:scale(.98)}
+.paint-challenge img{width:100%;height:160px;object-fit:cover;object-position:center;border-radius:17px;background:#283852}
+.paint-pages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.paint-pages{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.paint-pages .opt{--tint:#e9f6fb;width:100%;height:auto;min-height:0;display:flex;flex-direction:column;gap:5px;padding:7px 7px 5px;color:#173149;font-size:22px;background:linear-gradient(#fffdf7,#fff0cd)}
+.paint-pages .opt:nth-child(4n+2){--tint:#fff0e4}
+.paint-pages .opt:nth-child(4n+3){--tint:#e9f6eb}
+.paint-pages .opt:nth-child(4n+4){--tint:#f4edff}
+.paint-page-art{display:block;width:100%;border-radius:15px;background:var(--tint);overflow:hidden}
+.paint-pages img{display:block;width:100%;height:clamp(104px,15vh,151px);object-fit:contain;mix-blend-mode:multiply;padding:5px}
+.paint-meter{display:flex;justify-content:center;align-items:center;gap:10px;align-self:center;background:#fff9e8;color:#173149;padding:2px 14px;border-radius:99px;font-weight:800;margin-top:5px}
+.paint-meter[hidden]{display:none}
+.paint-meter progress{inline-size:94px;height:9px;border:0;border-radius:99px;overflow:hidden;background:#eed9a8;accent-color:#258477}
+.paint-meter progress::-webkit-progress-bar{background:#eed9a8}
+.paint-meter progress::-webkit-progress-value{background:#258477}
+.paint-meter progress::-moz-progress-bar{background:#258477}
+#paint:has(.paint-sheet){align-items:stretch}
+.paint-sheet{width:78%;min-width:0;min-height:0;display:flex;justify-content:center;align-items:center;direction:ltr}
+#paint .paint-sheet canvas{max-width:100%;object-fit:contain}
+#paint .paint-sheet.zoomed{display:block;overflow:auto;overscroll-behavior:contain;background:#fffaf0;border-radius:24px}
+#paint .paint-sheet.zoomed canvas{width:190%;max-width:none;max-height:none;display:block;touch-action:pan-x pan-y}
+#paint .paint-sheet canvas[hidden]{display:none}
+@media(max-height:600px){
+ .paint-view{padding-left:125px}
+ .paint-view .pal{grid-template-columns:repeat(3,62px)}
+ .paint-view .pal.numbered{grid-template-columns:repeat(2,62px)}
+ .paint-view .pal button{width:62px;height:62px}
+ .paint-view #paint canvas{max-width:74%}
+ .paint-view .paint-actions .btn{min-height:61px;font-size:24px}
+}
+.pal.numbered{grid-template-columns:repeat(3,56px);align-content:center;align-self:center;padding:13px;border:2px solid #fffcf1;border-radius:26px;background:linear-gradient(#fff8e5,#ffedc9);box-shadow:0 5px #d6ad7a}
+.pal.numbered button{font-size:20px;font-weight:800;color:#162842;display:grid;place-content:center;gap:2px}
+.pal.numbered button span{background:#fffdf2;padding:0 7px;border-radius:10px;line-height:1.12}
+.pal.numbered button small{width:max-content;min-width:20px;margin:auto;padding:0 3px;background:#fffdf2;border-radius:9px;font-size:13px;line-height:1.1}
+.pal.numbered button.used{opacity:.56}
+@media(max-height:600px){
+ .paint-view .pal.numbered{grid-template-columns:repeat(3,62px)}
+ .paint-view #paint .paint-sheet{width:74%}
+}
+.paint-gallery button:focus-visible{outline:3px solid #13275a;outline-offset:4px}
+
+
+.paint-illustrated .paint-challenge img{object-fit:contain;background:#fff}
+.paint-illustrated .paint-challenge:nth-child(2){background:linear-gradient(155deg,#fffdf1,#d5efed)}
+.paint-illustrated .paint-challenge:nth-child(3){background:linear-gradient(155deg,#fffdf1,#f7dbb9)}
+.paint-illustrated .paint-challenge:nth-child(4){background:linear-gradient(155deg,#fffdf1,#ede2f4)}
+.dtray{max-height:92%;overflow:auto;overscroll-behavior:contain}
+
+
+.paint-tools{display:flex;gap:5px;justify-content:center;align-items:center;align-self:center;flex-wrap:wrap;padding:5px 8px;margin:3px 0 10px;border:2px solid #fffdf7;border-radius:20px;background:#fff5dd;box-shadow:0 4px #d9b184}
+.paint-tools button,.paint-tools label{padding:3px 11px;min-height:42px;border-radius:13px;color:#173149;font-size:21px;font-weight:800;display:flex;align-items:center;gap:7px}
+.paint-tools button[aria-pressed="true"]{background:#176b6e;color:white}
+.paint-tools select{font:inherit;color:#173149;border:1px solid #ccab80;border-radius:10px;background:#fffdf5;padding:4px;min-height:37px}
+.free-palette{flex:none;align-self:center;display:grid;gap:10px;padding:13px;border:2px solid #fffcf1;border-radius:23px;background:linear-gradient(#fff8e5,#ffedc9);box-shadow:0 5px #d6ad7a}
+.free-palette .pal{grid-template-columns:repeat(4,44px);gap:9px}
+.free-palette .pal button{width:44px;height:44px}
+.paint-custom{display:flex;gap:7px;justify-content:center;align-items:center;font-size:19px;font-weight:800;color:#173149}
+.paint-custom input{width:39px;height:33px;padding:2px;border:1px solid #b08f6b;border-radius:9px;background:#fffaf0;cursor:pointer}
+#paint canvas[data-tool]{cursor:crosshair}
+#paint canvas[data-tool="fill"]{cursor:cell}
+.paint-tools :focus-visible,.paint-custom input:focus-visible{outline:3px solid #13275a;outline-offset:3px}
+@media(max-height:600px){
+ .paint-view .free-palette{padding:8px;gap:5px}
+ .paint-view .free-palette .pal{grid-template-columns:repeat(6,45px);gap:7px}
+ .paint-view .free-palette .pal button{width:45px;height:45px}
+ .paint-tools button,.paint-tools label{min-height:48px}
+}
+
+
+.paint-gallery-view .q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.paint-gallery-view .paint-gallery{padding-top:10px}
+.paint-gallery-view .paint-switch button{position:relative;width:84px;height:59px;justify-content:center;padding:5px}
+.paint-gallery-view .paint-switch img{width:53px;height:43px;object-fit:contain;background:#fff;border-radius:9px}
+.paint-mode-symbol{position:absolute;inset-inline-end:2px;bottom:1px;display:grid;place-items:center;min-width:25px;height:24px;padding:1px 3px;border-radius:8px;background:#fff4d8;color:#173149;font-size:15px;line-height:1}
+.paint-picture-stack{position:relative;display:block;width:66px;height:44px}
+.paint-gallery-view .paint-picture-stack img{position:absolute;width:36px;height:39px;object-fit:contain;padding:1px;border:2px solid #fffef5;border-radius:7px;box-shadow:0 2px 4px #45331c55}
+.paint-picture-stack img:first-child{left:3px;top:1px;transform:rotate(-12deg);background:#fce9d9}
+.paint-picture-stack img:last-child{right:3px;bottom:0;transform:rotate(9deg);background:#e8f5fb}
+.paint-gallery-view .paint-mosaics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.paint-gallery-view .paint-challenge{position:relative;display:block;padding:6px;min-height:0}
+.paint-gallery-view .paint-challenge img{display:block;height:clamp(125px,24vh,218px);width:100%;object-fit:cover}
+.paint-gallery-view .paint-illustrated .paint-challenge img{object-fit:contain}
+.paint-tile-count{position:absolute;bottom:12px;inset-inline-start:13px;min-width:38px;padding:3px 9px;border-radius:999px;background:#fff9e8;color:#174454;text-align:center;font:800 17px/1.3 system-ui}
+.paint-gallery-view .paint-pages{grid-template-columns:repeat(4,minmax(0,1fr))}
+.paint-gallery-view .paint-pages .opt{padding:7px}
+.paint-gallery-view .paint-pages img{height:clamp(103px,17vh,159px)}
+.paint-tools button{min-width:49px;justify-content:center;padding:2px 7px}
+.paint-tools button svg,.paint-actions .btn svg,.paint-custom svg{display:block;width:34px;height:34px}
+.paint-tools button[aria-pressed="true"]{background:linear-gradient(#fffdf6,var(--nj-cream2,#fbeccb));box-shadow:inset 0 0 0 2px var(--nj-teal2,#1f7f74)}
+.paint-tools button:disabled{opacity:.45}
+.paint-tool-divider{width:1px;height:27px;background:#dcb989;margin:0 3px}
+.paint-sizes{display:flex;gap:3px}
+.paint-sizes button{min-width:38px;min-height:38px}
+.paint-sizes i{width:7px;height:7px;border-radius:50%;background:#173149}
+.paint-sizes button:nth-child(2) i{width:12px;height:12px}
+.paint-sizes button:nth-child(3) i{width:18px;height:18px}
+.paint-view .paint-actions .btn{min-width:54px;border-radius:15px;background:linear-gradient(#fffdf6,var(--nj-cream2,#fbeccb));color:var(--nj-navy,#1d2a5c);border:3px solid white;box-shadow:0 5px 0 var(--nj-edge,#e6c993);padding:4px 9px;display:grid;place-items:center}
+.paint-view .paint-actions .btn[hidden]{display:none}
+.paint-view .paint-actions #fin{background:linear-gradient(#3fb5a6,var(--nj-teal2,#1f7f74));color:white;box-shadow:0 5px 0 #17665d}
+.paint-view .paint-actions #paint-redo svg{transform:scaleX(-1)}
+.paint-view .paint-actions #paint-zoom[aria-pressed="true"]{outline:2px solid var(--nj-teal2,#1f7f74);outline-offset:2px}
+@media(max-height:600px){
+ .paint-gallery-view .paint-switch button{width:95px;height:65px}
+ .paint-view .paint-actions .btn{min-width:63px}
+}
+
+.free-paint-view .q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.free-paint-view .paint-tools{margin-top:7px}
+.free-paint-view .paint-tools [data-tool]{display:grid;grid-template-rows:31px 19px;justify-items:center;min-width:58px;padding:3px 6px}
+.free-paint-view .paint-tools [data-tool] svg:first-child{width:31px;height:31px}
+.free-paint-view .paint-tools .paint-tool-example{width:42px;height:19px;color:var(--paint-example-color);filter:drop-shadow(0 0 1px #17314980)}
 /* sticker scene */
 .scn{position:relative;flex:1;border-radius:26px;overflow:hidden;box-shadow:0 8px 24px rgba(120,70,20,.2);background-size:cover;background-position:center}
 .scn .placed{position:absolute;width:110px;transform:translate(-50%,-50%);touch-action:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
@@ -299,10 +428,10 @@ const stage=$("#stage");let CUR=null,RUN=null;
 /* fit to any screen: every game is laid out for a 1180 x 640 stage and shrinks as one piece when the iPad gives less room
    (bigger Safari text size, smaller iPad, split screen); user 2026-11-20 */
 let Z=1;const SW=()=>stage.clientWidth/Z,SH=()=>stage.clientHeight/Z;
-function fitV(v){const sw=stage.clientWidth,sh=stage.clientHeight;Z=Math.min(1,sw/1180,sh/640);
+function fitV(v){const sw=stage.clientWidth,sh=stage.clientHeight,paint=v.classList.contains("paint-view");Z=Math.min(1,sw/(paint?850:1180),sh/(paint?500:640));
  if(Z<1)v.style.cssText=`inset:auto;left:0;top:0;width:${sw/Z}px;height:${sh/Z}px;transform:scale(${Z});transform-origin:0 0`;else v.style.cssText=""}
 addEventListener("resize",()=>{const v=stage.querySelector(".view");if(v)fitV(v)});
-function view(html){stage.innerHTML=`<div class="view">${html}</div>`;const v=stage.firstChild;fitV(v);return v}
+function view(html,extra=""){stage.innerHTML=`<div class="view ${extra}">${html}</div>`;const v=stage.firstChild;fitV(v);return v}
 /* a game = sequence of rounds; each round fn(root,next,miss) */
 const SCN={math:"bg-lesson-maths",mathen:"bg-lesson-maths",en:"bg-lesson-english",ar:"bg-lesson-arabic",disc:"bg-lesson-name",lsn:"bg-lesson-islam"};
 function scene(n){$(".bgsc").style.backgroundImage=`url(img/approved/${n}.webp)`}
@@ -637,11 +766,59 @@ function selfie(cb){const o=document.createElement("div");o.style.cssText="posit
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return pick();
  navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280}},audio:false}).then(s=>{st=s;vd.srcObject=s}).catch(pick);
  o.querySelector("#snap").onclick=()=>{if(!vd.videoWidth)return;const c=document.createElement("canvas");c.width=vd.videoWidth;c.height=vd.videoHeight;const x=c.getContext("2d");x.translate(c.width,0);x.scale(-1,1);x.drawImage(vd,0,0);tone(900,.06,0,"square",.05);close();cb(c.toDataURL("image/jpeg",.9))}}
-function colourPick(){const v=view(`<div class="q"></div><div class="row ops" style="flex:1;align-items:center;gap:40px"></div>`);ask(G==="g"?"اختاري صورة تلونينها":"اختار صورة تلونها");
- const O=v.querySelector(".ops");/* 📸 selfie hidden for now (user 2026-11-20: "we will work on it later") */[["colfish","السمكة"],["coldino","الديناصور"]].forEach(([k,n])=>{const b=document.createElement("button");b.className="opt card";b.style.cssText="width:250px;height:280px;flex-direction:column;gap:6px;display:flex;align-items:center;justify-content:center";
-  b.innerHTML=k==="selfie"?`<svg viewBox="0 0 64 64" style="width:150px;height:150px"><rect x="6" y="18" width="52" height="38" rx="8" fill="#e64980"/><rect x="22" y="10" width="20" height="10" rx="3" fill="#c2255c"/><circle cx="32" cy="37" r="12" fill="#fff"/><circle cx="32" cy="37" r="7" fill="#13275a"/><circle cx="49" cy="26" r="3" fill="#ffe066"/></svg><b style="font-size:30px">${n}</b>`:`<img src="img/x/${k}.png" style="width:200px;height:200px;object-fit:contain;background:#fff;border-radius:18px"><b style="font-size:30px">${n}</b>`;
-  b.onclick=()=>{sTap();say(n,"ar");if(k!=="selfie")return colour(k);selfie(src=>{fal("think",G==="g"?"لحظة، أرسمج...":"لحظة، أرسمك...");outlineOf(src,url=>{try{sessionStorage.setItem("najma:drawPage",url)}catch(e){}colour(url);
-   const bar=stage.querySelector("#fin");if(bar){const d=document.createElement("button");d.className="btn";d.style.cssText="--c:#7048e8;margin-inline-start:12px";d.textContent="🎨 ارسم";d.onclick=()=>{sTap();const D=ACTS.find(z=>z.id==="draw");if(D)play(D)};bar.after(d)}})})};O.appendChild(b)})}
+const PAINT_ILLUSTRATIONS=[
+ ["coldesertrose","وردة الصحراء"],["coltideturtle","سلحفاة الموج"],["colwindcourtyard","باحة البارجيل"],
+ ["colmoonfalcon","صقر تحت القمر"],["colmoonrover","جوّال القمر"],["coloryxfamily","عائلة المها"]
+];
+const PAINT_PAGES=[
+ ...PAINT_ILLUSTRATIONS,
+ ["colfish","السمكة"],["coldino","الديناصور"],["coldhow","المركب الشراعي"],
+ ["collantern","الفانوس"],["colturtle","السلحفاة"],["colbutterfly","الفراشة"],
+ ["colgarden","حديقة الزهور"],["colcamelve","جمل الصحراء"],["colkite","الطائرة الورقية"],["colspacesuit","رائد الفضاء"]
+];
+let paintGalleryMode="numbers";
+function colourPick(){
+ $("#ttl").textContent="التلوين";
+ const entries=Object.entries(PAINT_MOSAICS);
+ const numberBoards=entries.filter(([,board])=>board.level==="everyday");
+ const mosaicBoards=entries.filter(([,board])=>!board.level);
+ const boardCards=(boards,mode)=>`<div class="paint-mosaics ${mode==="numbers"?"paint-illustrated":""}" data-gallery="${mode}">${boards.map(([key,board])=>`
+  <button class="paint-challenge" data-board="${key}" title="${board.title}" aria-label="${board.title}، ${paintDigits(board.regions.length)} مساحة">
+   <img src="img/x/${key}-preview.webp" alt="">
+   <span class="paint-tile-count" aria-hidden="true">${paintDigits(board.regions.length)}</span>
+  </button>`).join("")}</div>`;
+ const v=view(`<div class="q"></div><div class="paint-gallery">
+  <div class="paint-switch" role="group" aria-label="نوع التلوين">
+   <button data-mode="numbers" aria-pressed="false" aria-label="لوّن بالأرقام" title="لوّن بالأرقام"><img src="img/x/coltideturtle-preview.webp" alt=""><span class="paint-mode-symbol" aria-hidden="true">١٢٣</span></button>
+   <button data-mode="mosaics" aria-pressed="false" aria-label="فسيفساء" title="فسيفساء"><img src="img/x/colrosette-preview.webp" alt=""></button>
+   <button data-mode="free" aria-pressed="false" aria-label="تلوين حر" title="تلوين حر"><span class="paint-picture-stack" aria-hidden="true"><img src="img/x/coloryxfamily.png" alt=""><img src="img/x/coldesertrose.png" alt=""></span></button>
+  </div>
+  ${boardCards(numberBoards,"numbers")}
+  ${boardCards(mosaicBoards,"mosaics")}
+  <div class="ops paint-pages" data-gallery="free"></div>
+ </div>`,"paint-view paint-gallery-view");
+ ask(G==="g"?"اختاري لوحة أو تحدّي":"اختار لوحة أو تحدّي");
+ const galleries=v.querySelectorAll("[data-gallery]"),modes=v.querySelectorAll("[data-mode]");
+ function selectMode(mode){
+  paintGalleryMode=mode;
+  modes.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
+  galleries.forEach(panel=>panel.hidden=panel.dataset.gallery!==mode);
+  v.querySelector(".paint-gallery").scrollTop=0;
+ }
+ modes.forEach(button=>button.onclick=()=>{sTap();selectMode(button.dataset.mode)});
+ v.querySelectorAll("[data-board]").forEach(button=>button.onclick=()=>{sTap();colour(button.dataset.board,true)});
+ const pages=v.querySelector('[data-gallery="free"]');
+ PAINT_PAGES.forEach(([key,label])=>{
+  const button=document.createElement("button");
+  button.className="opt card";
+  button.setAttribute("aria-label",label);
+  button.title=label;
+  button.innerHTML=`<span class="paint-page-art"><img src="img/x/${key}.png" alt=""></span>`;
+  button.onclick=()=>{sTap();say(label,"ar");colour(key)};
+  pages.appendChild(button);
+ });
+ selectMode(paintGalleryMode);
+}
 act({id:"colour",sec:"disc",name:"التلوين",sub:"Colouring",pv:"clownfish",rounds:()=>[()=>colourPick()]});
 act({id:"colfish",sec:"disc",name:"لوّن السمكة",sub:"Colour the fish",pv:"clownfish",rounds:()=>[()=>colour("colfish")]});
 act({id:"coldino",sec:"disc",name:"لوّن الديناصور",sub:"Colour the dinosaur",pv:"croc",rounds:()=>[()=>colour("coldino")]});
@@ -730,7 +907,7 @@ const DN={crayon:"قَلَمُ شَمْع",brush:"فُرْشَاة",marker:"قَ
  page:"الْوَرَقَة",stamp:"الْمُلْصَقَات",mirror:"الْمِرْآة",kal:"الْمِشْكَال",undo:"تَرَاجُع",clear:"وَرَقَةٌ جَدِيدَة",save:"احْفَظ",gallery:"رُسُومَاتِي",done:"خَلَصْت"};
 const DCOL=["#e03131","#fd7e14","#fcc419","#2f9e44","#69db7c","#1c7ed6","#4dabf7","#7048e8","#f06595","#8b5a2b","#ffc9a3","#13275a","#ffffff"];
 const STAMPS=["lion","giraffe","elephant","whale","turtle","butterfly","bee","k_camel","bird","owl","clownfish","dolphin","horse","cat","dog","rabbit","dhow","pmosque","sun","strawberry","apple","icecream","house1","tent","car","plane","flamingo","r_star"];
-const PAGES=[["white","#fff"],["grid","#fff"],["night","#14204a"],["sand","#f4dcae"],["sea","#bfe6ff"],["colfish",""],["coldino",""]];
+const PAGES=[["white","#fff"],["grid","#fff"],["night","#14204a"],["sand","#f4dcae"],["sea","#bfe6ff"],...PAINT_PAGES.map(([k])=>[k,""])];
 function drawStudio(){const W=1200,H=760;let tool="crayon",col=DCOL[0],sz=14,mode="",hue=0,page="white",undo=[],pend=null,trailK=0;
  const v=view(`<div class="dst"><div class="dtop">${["page","stamp","mirror","kal"].map(k=>`<button class="dbtn" data-a="${k}">${k==="stamp"?`<img src="${A("lion")}">`:dsv(k)}</button>`).join("")}<span class="dsep"></span><button class="dbtn dera" data-t="eraser">${dsv("eraser")}</button>${["undo","clear","save","gallery","done"].map(k=>`<button class="dbtn" data-a="${k}">${dsv(k)}</button>`).join("")}</div>
   <div class="dmid"><div class="dside">${["crayon","brush","marker","rainbow","glitter","spray","trail","fill"].map(k=>`<button class="dbtn${k===tool?" on":""}" data-t="${k}">${dsv(k)}</button>`).join("")}</div>
@@ -745,7 +922,7 @@ function drawStudio(){const W=1200,H=760;let tool="crayon",col=DCOL[0],sz=14,mod
   if(k==="grid"){bx.strokeStyle="#d0e3ff";bx.lineWidth=2;for(let i=40;i<W;i+=40){bx.beginPath();bx.moveTo(i,0);bx.lineTo(i,H);bx.stroke()}for(let j=40;j<H;j+=40){bx.beginPath();bx.moveTo(0,j);bx.lineTo(W,j);bx.stroke()}}
   if(k==="night"){for(let i=0;i<90;i++){bx.fillStyle=`rgba(255,255,255,${.3+Math.random()*.6})`;bx.beginPath();bx.arc(Math.random()*W,Math.random()*H,Math.random()*2.2+.5,0,7);bx.fill()}}
   if(k==="sand"){for(let i=0;i<500;i++){bx.fillStyle=`rgba(180,130,60,${Math.random()*.25})`;bx.fillRect(Math.random()*W,Math.random()*H,2,2)}}
-  if(k==="colfish"||k==="coldino"||img){const im=new Image();im.onload=()=>{const s=img&&Math.abs(im.width/im.height-W/H)<.05?Math.max(W/im.width,H/im.height):Math.min(W*(img?1:.9)/im.width,H*(img?1:.9)/im.height);bx.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s)};im.src=img||`img/x/${k}.png`}}
+  if(PAINT_PAGES.some(([key])=>key===k)||img){const im=new Image();im.onload=()=>{const s=img&&Math.abs(im.width/im.height-W/H)<.05?Math.max(W/im.width,H/im.height):Math.min(W*(img?1:.9)/im.width,H*(img?1:.9)/im.height);bx.drawImage(im,(W-im.width*s)/2,(H-im.height*s)/2,im.width*s,im.height*s)};im.src=img||`img/x/${k}.png`}}
  drawPage("white");{let hp=null;try{hp=sessionStorage.getItem("najma:drawPage");sessionStorage.removeItem("najma:drawPage")}catch(e){}if(hp)drawPage("saved",hp)}
  const snap=()=>{undo.push(x.getImageData(0,0,W,H));if(undo.length>12)undo.shift()};
  const pos=e=>{const r=ink.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
@@ -808,7 +985,7 @@ function drawStudio(){const W=1200,H=760;let tool="crayon",col=DCOL[0],sz=14,mod
   if(a==="clear"){if(Date.now()-clr<1500){snap();x.clearRect(0,0,W,H);drawPage("white");clr=0}else{clr=Date.now();fal("point",G==="g"?"اضغطي مرة ثانية لورقة جديدة":"اضغط مرة ثانية لورقة جديدة")}return}
   if(a==="save")return save();
   if(a==="done"){if(pend)commit();return RUN.next()}
-  if(a==="page"){const o=tray(PAGES.map(([k])=>`<button data-p="${k}" style="height:90px">${k==="selfie"?`<svg viewBox="0 0 64 64" style="width:100%;height:100%"><rect x="6" y="18" width="52" height="38" rx="8" fill="#e64980"/><rect x="22" y="10" width="20" height="10" rx="3" fill="#c2255c"/><circle cx="32" cy="37" r="12" fill="#fff"/><circle cx="32" cy="37" r="7" fill="#13275a"/></svg>`:k==="colfish"||k==="coldino"?`<img src="img/x/${k}.png">`:`<div style="width:100%;height:100%;border-radius:10px;background:${k==="sea"?"linear-gradient(#d0ebff,#4dabf7)":k==="grid"?"repeating-linear-gradient(0deg,#d0e3ff 0 2px,#fff 2px 14px),#fff":PAGES.find(p=>p[0]===k)[1]}"></div>`}</button>`).join(""),4,120);
+  if(a==="page"){const o=tray(PAGES.map(([k])=>`<button data-p="${k}" style="height:90px">${k==="selfie"?`<svg viewBox="0 0 64 64" style="width:100%;height:100%"><rect x="6" y="18" width="52" height="38" rx="8" fill="#e64980"/><rect x="22" y="10" width="20" height="10" rx="3" fill="#c2255c"/><circle cx="32" cy="37" r="12" fill="#fff"/><circle cx="32" cy="37" r="7" fill="#13275a"/></svg>`:PAINT_PAGES.some(([key])=>key===k)?`<img src="img/x/${k}.png" alt="${PAINT_PAGES.find(([key])=>key===k)[1]}">`:`<div style="width:100%;height:100%;border-radius:10px;background:${k==="sea"?"linear-gradient(#d0ebff,#4dabf7)":k==="grid"?"repeating-linear-gradient(0deg,#d0e3ff 0 2px,#fff 2px 14px),#fff":PAGES.find(p=>p[0]===k)[1]}"></div>`}</button>`).join(""),4,120);
    o.querySelectorAll("[data-p]").forEach(z=>z.onclick=()=>{sTap();o.remove();if(z.dataset.p==="selfie")return selfie(src=>outlineOf(src,url=>drawPage("saved",url)));drawPage(z.dataset.p)});return}
   if(a==="stamp"){const o=tray(STAMPS.map(k=>`<button data-k="${k}" style="height:86px"><img src="${k==="r_star"?"img/approved/reward-star.webp":A(k)}"></button>`).join(""),7,86);
    o.querySelectorAll("[data-k]").forEach(z=>z.onclick=()=>{o.remove();placeStamp(z.dataset.k)});return}
@@ -838,19 +1015,353 @@ function seqRound(pre,idx,T,q){dragRound({q,itemW:150,itemH:150,targets:idx.map(
  stage.querySelector(".tgs").style.direction="rtl"}
 /* lessons: slides is round 0; checks follow. play() needs combined list */
 /* ---------- colouring ---------- */
-function colour(name){const v=view(`<div class="q"></div><div id="paint"><canvas></canvas><div class="pal"></div></div><div style="text-align:center;padding:8px"><button class="btn" id="fin" style="--c:#2f9a57">خلصت!</button></div>`);ask("اختار لون واضغط على الصورة");
- const cv=v.querySelector("canvas"),x=cv.getContext("2d",{willReadFrequently:true}),im=new Image();let col="#e03131";
- const P=["#e03131","#fd7e14","#fcc419","#2f9e44","#1c7ed6","#7048e8","#f06595","#8b5a2b","#69db7c","#4dabf7"];
- v.querySelector(".pal").innerHTML=P.map((c,i)=>`<button style="background:${c}" class="${i?"":"on"}" data-c="${c}"></button>`).join("");
- v.querySelectorAll(".pal button").forEach(b=>b.onclick=()=>{sTap();col=b.dataset.c;v.querySelectorAll(".pal button").forEach(z=>z.classList.toggle("on",z===b))});
- im.onload=()=>{cv.width=im.width;cv.height=im.height;x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0)};im.src=name.startsWith("data:")?name:`img/x/${name}.png`;
- cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),px=Math.floor((e.clientX-r.left)*cv.width/r.width),py=Math.floor((e.clientY-r.top)*cv.height/r.height);fill(px,py,col);tone(500+Math.random()*300,.08,0,"triangle")});
- function fill(sx,sy,hex){const W=cv.width,H=cv.height,d=x.getImageData(0,0,W,H),a=d.data,i0=(sy*W+sx)*4;if(a[i0]<90&&a[i0+1]<90&&a[i0+2]<90)return;
-  const tr=parseInt(hex.slice(1,3),16),tg=parseInt(hex.slice(3,5),16),tb=parseInt(hex.slice(5,7),16),sr=a[i0],sg=a[i0+1],sb=a[i0+2];if(sr===tr&&sg===tg&&sb===tb)return;
-  const st=[sx,sy],seen=new Uint8Array(W*H);const m=(p)=>{const k=p*4;return Math.abs(a[k]-sr)<40&&Math.abs(a[k+1]-sg)<40&&Math.abs(a[k+2]-sb)<40};
-  while(st.length){const py=st.pop(),px=st.pop();let p=py*W+px;if(px<0||py<0||px>=W||py>=H||seen[p]||!m(p))continue;seen[p]=1;a[p*4]=tr;a[p*4+1]=tg;a[p*4+2]=tb;st.push(px+1,py,px-1,py,px,py+1,px,py-1)}
-  x.putImageData(d,0,0)}
- v.querySelector("#fin").onclick=()=>{sTap();RUN.next()}}
+const paintDigits=n=>String(n).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function colour(name,byNumber=false){
+ const board=byNumber?PAINT_MOSAICS[name]:null;
+ const title=board?.title||PAINT_PAGES.find(([key])=>key===name)?.[1];
+ if(title)$("#ttl").textContent=title;
+ const examples={
+  brush:'<path d="M5 16c8 0 8-9 17-9s11 9 20 7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>',
+  pencil:'<path d="M6 18l30-13M10 21L40 8M5 13L32 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  fill:'<path d="M25 2c6 8 11 10 11 15a9 9 0 0 1-18 0c0-5 4-8 7-15Z" fill="currentColor"/><path d="M11 18h34" stroke="#173149" stroke-width="2.3" stroke-linecap="round"/>',
+  eraser:'<path d="M6 13h9m16 0h11" stroke="#b66183" stroke-width="7" stroke-linecap="round"/><path d="M19 13h8" stroke="#946f86" stroke-width="1.8" stroke-dasharray="2 2"/>'
+ };
+ const paintIcon=(name,label,icon)=>`<button data-tool="${name}" aria-pressed="${name==="brush"}" aria-label="${label}" title="${label}">${dsv(icon)}<svg class="paint-tool-example" viewBox="0 0 48 24" aria-hidden="true">${examples[name]}</svg></button>`;
+ const control=(id,label,icon,attr="")=>`<button class="btn${id==="fin"?"":" ghost"}" id="${id}" aria-label="${label}" title="${label}" ${attr}>${icon==="done"?'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="m11 22 7 7 15-15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':dsv(icon)}</button>`;
+ const zoomIcon='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="19" cy="19" r="12" fill="#d5f1f1" stroke="#16414e" stroke-width="3"/><path d="M28 28l10 10M13 19h12m-6-6v12" fill="none" stroke="#16414e" stroke-width="3" stroke-linecap="round"/></svg>';
+ const v=view(`<div class="q"></div>
+  ${board?"":`<div class="paint-tools" role="group" aria-label="أدوات التلوين">
+   ${paintIcon("brush","فرشاة","brush")}
+   ${paintIcon("pencil","قلم تلوين","crayon")}
+   ${paintIcon("fill","تعبئة","fill")}
+   ${paintIcon("eraser","ممحاة","eraser")}
+   <span class="paint-tool-divider"></span>
+   <div class="paint-sizes" role="group" aria-label="حجم الفرشاة">
+    ${[[8,"رفيع"],[21,"وسط"],[50,"عريض"]].map(([size,label],i)=>`<button data-size="${size}" aria-pressed="${i===1}" aria-label="${label}" title="${label}"><i></i></button>`).join("")}
+   </div>
+  </div>`}
+  <div id="paint">
+   ${board?'<div class="paint-sheet" role="region" aria-label="لوحة التلوين" tabindex="0">':""}
+   <canvas hidden role="img" aria-label="صورة للتلوين"></canvas>
+   ${board?"</div>":""}
+   ${board?"":'<div class="free-palette">'}
+   <div class="pal" role="group" aria-label="ألوان التلوين"></div>
+   ${board?"":`<label class="paint-custom" title="لون خاص">${dsv("rainbow")} <input type="color" value="#e03131" aria-label="لون خاص"></label></div>`}
+  </div>
+  <div class="paint-meter" hidden><span></span><progress value="0" aria-label="تقدّم التلوين"></progress></div><div class="paint-actions">
+   ${control("paint-choose","الصور","gallery","hidden")}
+   ${board?`<button class="btn ghost" id="paint-zoom" aria-pressed="false" aria-label="تكبير" title="تكبير">${zoomIcon}</button>`:""}
+   ${control("paint-undo","تراجع","undo","disabled")}
+   ${control("paint-redo","إعادة اللون","undo","disabled")}
+   ${control("paint-save","حفظ الصورة","save","disabled")}
+   ${control("fin","خلصت!","done","disabled")}
+  </div><span class="paint-status" role="status"></span>`,board?"paint-view":"paint-view free-paint-view");
+ ask(board?"طابق كل رقم مع لونه":"اختار لون ولوّن بطريقتك");
+ const cv=v.querySelector("canvas"),display=cv.getContext("2d"),paper=document.createElement("canvas");
+ const x=paper.getContext("2d",{willReadFrequently:true}),im=new Image(),meter=v.querySelector(".paint-meter");
+ meter.hidden=!board;
+ const meterText=meter.querySelector("span"),progress=meter.querySelector("progress");
+ if(board)progress.max=board.regions.length;
+ const undo=v.querySelector("#paint-undo"),redo=v.querySelector("#paint-redo");
+ const save=v.querySelector("#paint-save"),finish=v.querySelector("#fin"),choose=v.querySelector("#paint-choose");
+ const status=v.querySelector(".paint-status");
+ if(board){
+  const zoom=v.querySelector("#paint-zoom"),sheet=v.querySelector(".paint-sheet");
+  zoom.onclick=()=>{
+   const on=sheet.classList.toggle("zoomed");
+   zoom.setAttribute("aria-pressed",String(on));
+   zoom.title=on?"تصغير":"تكبير";
+   zoom.setAttribute("aria-label",zoom.title);
+  };
+ }
+ const builtIn=!!board||PAINT_PAGES.some(([key])=>key===name);
+ const draftKey=builtIn?"paint:v1:"+name+(byNumber?":numbers":""):null;
+ const past=[],future=[];
+ let outline,inkMask,strokeLayer,strokeContext,stroke;
+ let tool="brush",brushSize=21;
+ const colorIds=board?[...new Set(board.regions.map(region=>region[2]))].sort((a,b)=>a-b):[];
+ const colorNumbers=new Map(colorIds.map((id,i)=>[id,i+1]));
+ const counts=new Map();
+ const palette=board?colorIds.map(id=>PAINT_MOSAIC_COLORS[id]):[
+  ["أحمر","#e03131"],["برتقالي","#fd7e14"],["أصفر","#fcc419"],["أخضر","#2f9e44"],
+  ["أزرق","#1c7ed6"],["بنفسجي","#7048e8"],["وردي","#f06595"],["بني","#8b5a2b"],
+  ["أخضر فاتح","#69db7c"],["أزرق فاتح","#4dabf7"],["أبيض","#ffffff"],["أسود","#15151b"],
+  ["مرجاني","#fa7567"],["خوخي","#ffb995"],["كريمي","#fff0b7"],["ذهبي","#cc9026"],
+  ["عنابي","#942940"],["توتي","#b44479"],["ليلكي","#b599e9"],["كحلي","#23395e"],
+  ["فيروزي","#15a3aa"],["نعناعي","#a3dfc3"],["زيتوني","#728841"],["رمادي","#8d98a5"]
+ ];
+ let col=palette[0][1];
+ const tools=v.querySelector(".paint-tools");
+ function showPaintColor(){tools?.style.setProperty("--paint-example-color",col)}
+ showPaintColor();
+ const pal=v.querySelector(".pal");
+ pal.classList.toggle("numbered",!!board);
+ pal.innerHTML=palette.map(([label,c],i)=>`<button style="background:${c}" aria-label="${board?paintDigits(i+1)+" ":""}${label}" aria-pressed="${i===0}" data-c="${c}">${board?`<span>${paintDigits(i+1)}</span><small></small>`:""}</button>`).join("");
+ const custom=v.querySelector('input[type="color"]'),sizes=v.querySelectorAll("[data-size]");
+ function selectTool(next){
+  tool=next;
+  v.querySelectorAll("[data-tool]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tool===next)));
+  sizes.forEach(button=>button.disabled=next==="fill");
+  cv.dataset.tool=next;
+ }
+ if(!board){
+  const onColor=()=>{
+   col=custom.value;
+   showPaintColor();
+   pal.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===col)));
+   if(tool==="eraser")selectTool("brush");
+  };
+  custom.addEventListener("input",onColor);
+  custom.addEventListener("change",onColor);
+  v.querySelectorAll("[data-tool]").forEach(button=>button.onclick=()=>{sTap();selectTool(button.dataset.tool)});
+  sizes.forEach(button=>button.onclick=()=>{
+   sTap();
+   brushSize=Number(button.dataset.size);
+   sizes.forEach(choice=>choice.setAttribute("aria-pressed",String(choice===button)));
+  });
+  selectTool("brush");
+ }
+ pal.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  sTap();
+  col=b.dataset.c;
+  showPaintColor();
+  pal.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+  b.setAttribute("aria-pressed","true");
+  if(custom)custom.value=col;
+  if(tool==="eraser")selectTool("brush");
+  if(board&&!cv.hidden)render();
+ });
+ choose.hidden=!builtIn||CUR?.id!=="colour";
+ choose.onclick=()=>{sTap();colourPick()};
+ const snapshot=()=>x.getImageData(0,0,cv.width,cv.height);
+ function render(image=snapshot()){
+  display.putImageData(image,0,0);
+  if(!board)return;
+  let done=0;
+  counts.clear();
+  const selected=palette.findIndex(([,hex])=>hex===col);
+  board.regions.forEach(([px,py,id,radius])=>{
+   const hex=PAINT_MOSAIC_COLORS[id][1],rgb=parseInt(hex.slice(1),16);
+   const i=(py*cv.width+px)*4,d=image.data;
+   if(d[i]*65536+d[i+1]*256+d[i+2]===rgb){done++;return}
+   counts.set(id,(counts.get(id)||0)+1);
+   display.fillStyle=colorNumbers.get(id)===selected+1?"#17665d":"#354761";
+   display.font=`bold ${Math.min(31,radius*1.65)}px system-ui`;
+   display.textAlign="center";
+   display.textBaseline="middle";
+   display.fillText(paintDigits(colorNumbers.get(id)),px,py);
+  });
+  pal.querySelectorAll("button").forEach((b,i)=>{
+   const left=counts.get(colorIds[i])||0;
+   b.querySelector("small").textContent=left?paintDigits(left):"✓";
+   b.classList.toggle("used",!left);
+   b.setAttribute("aria-label",`${paintDigits(i+1)} ${palette[i][0]} · ${paintDigits(left)} متبقية`);
+  });
+  progress.value=done;
+  meterText.textContent=done===board.regions.length?"أحسنت! اكتملت اللوحة":`لوّنت ${paintDigits(done)} من ${paintDigits(board.regions.length)}`;
+  finish.disabled=done!==board.regions.length;
+ }
+ function pushHistory(){
+  past.push(snapshot());
+  if(past.length>8)past.shift();
+  future.length=0;
+ }
+ function syncHistory(){
+  undo.disabled=!past.length;
+  redo.disabled=!future.length;
+ }
+ function remember(){
+  if(draftKey)store.set(draftKey,paper.toDataURL("image/png"));
+ }
+ function restore(from,to,message){
+  if(!from.length)return;
+  to.push(snapshot());
+  x.putImageData(from.pop(),0,0);
+  render();
+  syncHistory();
+  remember();
+  status.textContent=message;
+  sTap();
+ }
+ undo.onclick=()=>restore(past,future,"تم التراجع.");
+ redo.onclick=()=>restore(future,past,"تمت إعادة اللون.");
+ save.onclick=()=>{
+  const link=document.createElement("a");
+  link.download=`najma-${name}${byNumber?"-numbers":""}.png`;
+  link.href=paper.toDataURL("image/png");
+  link.click();
+  status.textContent="تم تنزيل الصورة.";
+  sTap();
+ };
+ finish.onclick=()=>{finish.disabled=true;sTap();RUN.next()};
+ function showCanvas(){
+  cv.hidden=false;
+  finish.disabled=false;
+  save.disabled=!builtIn;
+  save.hidden=!builtIn;
+  render();
+ }
+ im.onload=()=>{
+  cv.width=paper.width=im.naturalWidth;
+  cv.height=paper.height=im.naturalHeight;
+  x.fillStyle="#fff";
+  x.fillRect(0,0,cv.width,cv.height);
+  x.drawImage(im,0,0);
+  outline=snapshot().data;
+  if(!board){
+   inkMask=document.createElement("canvas");
+   strokeLayer=document.createElement("canvas");
+   inkMask.width=strokeLayer.width=cv.width;
+   inkMask.height=strokeLayer.height=cv.height;
+   strokeContext=strokeLayer.getContext("2d");
+   const mask=inkMask.getContext("2d");
+   const marks=mask.createImageData(cv.width,cv.height);
+   for(let i=0;i<outline.length;i+=4){
+    if(Math.max(outline[i],outline[i+1],outline[i+2])>=160)continue;
+    marks.data.set(outline.subarray(i,i+4),i);
+   }
+   mask.putImageData(marks,0,0);
+  }
+  const previous=draftKey&&store.get(draftKey,null);
+  if(typeof previous!=="string"||!previous.startsWith("data:image/png;base64,"))return showCanvas();
+  const draft=new Image();
+  draft.onload=()=>{
+   if(draft.naturalWidth===cv.width&&draft.naturalHeight===cv.height)x.drawImage(draft,0,0);
+   showCanvas();
+  };
+  draft.onerror=showCanvas;
+  draft.src=previous;
+ };
+ im.onerror=()=>{
+  status.classList.add("paint-error");
+  status.textContent="ما قدرنا نفتح الصورة.";
+  finish.textContent="حاول مرة ثانية";
+  finish.disabled=false;
+  finish.onclick=()=>colour(name,byNumber);
+ };
+ im.src=name.startsWith("data:")?name:`img/x/${name}.png`;
+ function paintPoint(e){
+  const rect=cv.getBoundingClientRect();
+  return [(e.clientX-rect.left)*cv.width/rect.width,(e.clientY-rect.top)*cv.height/rect.height];
+ }
+ function tapFill(e){
+  const [px,py]=paintPoint(e);
+  if(fill(Math.floor(px),Math.floor(py),col))tone(550,.08,0,"triangle");
+ }
+ if(board){
+  cv.addEventListener("click",e=>{if(!cv.hidden&&e.button===0)tapFill(e)});
+ }else{
+  function compositeStroke(context){
+   context.save();
+   context.globalAlpha=stroke.tool==="pencil"?.46:1;
+   context.drawImage(strokeLayer,0,0);
+   context.globalAlpha=1;
+   context.drawImage(inkMask,0,0);
+   context.restore();
+  }
+  function extendStroke(e){
+   const [px,py]=paintPoint(e);
+   const scale=e.pointerType==="pen"&&e.pressure>0?.35+e.pressure:1;
+   const width=Math.max(2,stroke.size*scale*(stroke.tool==="pencil"?.57:1));
+   strokeContext.lineWidth=width;
+   strokeContext.beginPath();
+   if(stroke.last){
+    strokeContext.moveTo(...stroke.last);
+    strokeContext.lineTo(px,py);
+    strokeContext.stroke();
+   }else{
+    strokeContext.arc(px,py,width/2,0,Math.PI*2);
+    strokeContext.fill();
+   }
+   stroke.last=[px,py];
+  }
+  function previewStroke(){
+   display.drawImage(paper,0,0);
+   compositeStroke(display);
+  }
+  cv.addEventListener("pointerdown",e=>{
+   if(cv.hidden||stroke||e.button!==0)return;
+   if(tool==="fill"){tapFill(e);return}
+   cv.setPointerCapture(e.pointerId);
+   stroke={id:e.pointerId,tool,size:brushSize,last:null};
+   strokeContext.clearRect(0,0,cv.width,cv.height);
+   strokeContext.lineJoin=strokeContext.lineCap="round";
+   strokeContext.strokeStyle=strokeContext.fillStyle=tool==="eraser"?"#fff":col;
+   extendStroke(e);
+   previewStroke();
+  });
+  cv.addEventListener("pointermove",e=>{
+   if(stroke?.id!==e.pointerId)return;
+   const points=e.getCoalescedEvents?.()||[];
+   (points.length?points:[e]).forEach(extendStroke);
+   previewStroke();
+  });
+  cv.addEventListener("pointerup",e=>{
+   if(stroke?.id!==e.pointerId)return;
+   extendStroke(e);
+   pushHistory();
+   compositeStroke(x);
+   stroke=null;
+   render();
+   syncHistory();
+   remember();
+  });
+  function cancelStroke(e){
+   if(stroke?.id!==e.pointerId)return;
+   stroke=null;
+   render();
+  }
+  cv.addEventListener("pointercancel",cancelStroke);
+  cv.addEventListener("lostpointercapture",cancelStroke);
+ }
+ function fill(px,py,hex){
+  const w=cv.width,h=cv.height;
+  if(px<0||py<0||px>=w||py>=h)return false;
+  const start=py*w+px,at=start*4;
+  const sr=outline[at],sg=outline[at+1],sb=outline[at+2];
+  if(sr<90&&sg<90&&sb<90)return false;
+  const rgb=parseInt(hex.slice(1),16),r=rgb>>16,g=(rgb>>8)&255,b=rgb&255;
+  const image=snapshot(),data=image.data;
+  if(board&&data[at]===r&&data[at+1]===g&&data[at+2]===b)return false;
+  // Each pixel is queued once. Match the original artwork to keep adjacent fills independent.
+  const queue=new Int32Array(w*h),seen=new Uint8Array(w*h);
+  let read=0,end=0;
+  function visit(p){
+   if(seen[p])return;
+   seen[p]=1;
+   const i=p*4;
+   if(Math.abs(outline[i]-sr)<40&&Math.abs(outline[i+1]-sg)<40&&Math.abs(outline[i+2]-sb)<40)queue[end++]=p;
+  }
+  visit(start);
+  while(read<end){
+   const p=queue[read++],c=p%w;
+   if(c>0)visit(p-1);
+   if(c<w-1)visit(p+1);
+   if(p>=w)visit(p-w);
+   if(p+w<w*h)visit(p+w);
+  }
+  if(board){
+   // Only accept a region whose printed number matches the selected color.
+   const target=board.regions.find(([tx,ty])=>seen[ty*w+tx]);
+   if(!target||PAINT_MOSAIC_COLORS[target[2]][1]!==hex){
+    status.textContent=target?"جرّب اللون اللي يطابق الرقم.":"اختار مساحة فيها رقم.";
+    meterText.textContent=status.textContent;
+    return false;
+   }
+  }
+  if(!board&&!queue.subarray(0,end).some(p=>data[p*4]!==r||data[p*4+1]!==g||data[p*4+2]!==b))return false;
+  pushHistory();
+  for(let j=0;j<end;j++){
+   const i=queue[j]*4;
+   data[i]=r;data[i+1]=g;data[i+2]=b;
+  }
+  x.putImageData(image,0,0);
+  render(image);
+  syncHistory();
+  remember();
+  return true;
+ }
+}
 /* ---------- sticker scene ---------- */
 function stickerScene(){const SC=[["scmeadow",["lion","giraffe","elephant","zebra","rabbit","bird","butterfly","bee"]],["scsea",["whale","dolphin","turtle","octopus","clownfish","seahorse","starfish","crab"]],["scfarm",["horse","cow","goat","sheep","duck","hen","dog","cat"]],["scsky",["bird","parrot","owl","butterfly","plane","heli","bee","sun"]]];let sc=0;
  const v=view(`<div style="flex:1;display:flex;gap:12px;min-height:0;margin-top:4px"><div class="scn"></div><div class="strip" style="display:flex;flex-direction:column;justify-content:space-around;width:96px"></div></div><div style="display:flex;justify-content:center;gap:12px;padding-top:8px"><button class="btn" id="chg" style="--c:#2567c9">غيّر المكان</button><button class="btn" id="fin" style="--c:#2f9a57">خلصت!</button></div>`);
