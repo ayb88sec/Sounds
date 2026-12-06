@@ -57,7 +57,7 @@ const DAYS=[["January","يناير","⛄","#4f8bff"],["February","فبراير",
 const NM=DAYS.length,ALL=[...Array(NM).keys()];
 const dn=d=>AR?DAYS[d][1]:DAYS[d][0],TODAY=new Date().getMonth();
 const T=()=>AR?{t:"🗓️ الأشهر",hi:`نحن في شهر <b>${DAYS[TODAY][2]} ${dn(TODAY)}</b>! اضغط على أي شهر`,all:"🎵 كل الأشهر",play:"🎮 يلا نلعب",find:d=>`وين شهر <b>${dn(d)}</b>؟`,next:"أي شهر ناقص؟",after:d=>`أي شهر يأتي بعد <b>${dn(d)}</b>؟`,good:["أحسنت!","رائع!","شاطر!","برافو!"],end:"🎉 خلصت!",again:"🔁 مرة ثانية"}
-  :{t:"🗓️ The Months",hi:`This month is <b>${DAYS[TODAY][2]} ${dn(TODAY)}</b>! Tap a carriage`,all:"🎵 Sing the months",play:"🎮 Let's play",find:d=>`Where is <b>${dn(d)}</b>?`,next:"Which month goes in the ❓",after:d=>`Which month comes after <b>${dn(d)}</b>?`,good:["Yes!","Brilliant!","Super!","Well done!"],end:"🎉 All done!",again:"🔁 Play again"};
+  :{t:"🗓️ The Months",hi:`This month is <b>${DAYS[TODAY][2]} ${dn(TODAY)}</b>! Tap a month to hear it`,all:"🎵 Sing the months",play:"🎮 Let's play",find:d=>`Where is <b>${dn(d)}</b>?`,next:"Which month goes in the ❓",after:d=>`Which month comes after <b>${dn(d)}</b>?`,good:["Yes!","Brilliant!","Super!","Well done!"],end:"🎉 All done!",again:"🔁 Play again"};
 let voice=null;function pv(){const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}if("speechSynthesis" in window){pv();speechSynthesis.onvoiceschanged=pv}
 const VM=NAJMA.vmode("months","ai");
 /* Arabic: the approved child voices (voice/daymonth, girls Fatima / boys Hamdan); Google's voice only if a sentence has no clip */

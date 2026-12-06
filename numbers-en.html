@@ -214,7 +214,7 @@ function openN(n,el){cur=n;const t=T[lang];popSnd();if(el)burstAt(el);
   const cnt=document.getElementById("cnt");cnt.textContent=t.tap;
   for(let i=0;i<n;i++){const s=document.createElement("span");s.textContent=emo;
     s.onclick=()=>{if(s.classList.contains("c"))return;s.classList.add("c");c++;cnt.textContent=disp(c);tone(400+c*40,.12,"triangle");
-      if(c===n){setTimeout(()=>{fanfare();burstAt(ob);talk(rnd(t.praise));sayN(n)},200)}};ob.appendChild(s)}
+      if(c===n){setTimeout(()=>{fanfare();burstAt(ob);talk(rnd(t.praise))},200)}};ob.appendChild(s)}
   document.getElementById("nSay").onclick=()=>sayN(n);
   document.getElementById("nSay").style.display=(lang==="ar"&&!AUD["n"+n])?"none":"";
   const wb=document.getElementById("nWrite");wb.textContent=t.w;wb.onclick=()=>openWrite(n);
@@ -222,7 +222,7 @@ function openN(n,el){cur=n;const t=T[lang];popSnd();if(el)burstAt(el);
   a.textContent=lang==="ar"?t.prev:"⬅️ "+t.prev;b.textContent=lang==="ar"?t.next:t.next+" ➡️";
   a.style.visibility=n>1?"visible":"hidden";b.style.visibility=n<MAXN?"visible":"hidden";
   a.onclick=()=>openN(n-1);b.onclick=()=>openN(n+1);
-  nm.dir=lang==="ar"?"rtl":"ltr";nm.classList.add("show");setTimeout(()=>sayN(n),250);
+  nm.dir=lang==="ar"?"rtl":"ltr";nm.classList.add("show");/* no automatic voice: the child taps 🔊 or the big number to hear it (user 2026-12-06) */
   done[n]=1;save();const tl=grid.children[n-1];if(tl)tl.classList.add("done")}
 
 /* writing */
@@ -241,7 +241,7 @@ function round(){lock=false;RD.question();const t=T[lang],AR=lang==="ar";let a;d
   const set=new Set([ans]);while(set.size<Math.min(3,MAXN)){const d=ans+Math.floor(Math.random()*5)-2;if(d>=1&&d<=MAXN)set.add(d)}
   const box=document.getElementById("gOpts");box.innerHTML="";box.dir=AR?"rtl":"ltr";let rb;
   [...set].sort(()=>Math.random()-.5).forEach((v,k)=>{const b=document.createElement("button");b.className=AR?"ar":"";b.textContent=disp(v);b.style.background=COLORS[k+1];if(v===ans)rb=b;
-    b.onclick=()=>{if(lock)return;if(v===ans){lock=true;right++;b.classList.remove("nr-glow");b.classList.add("right");popSnd();fanfare();burstAt(b);sayN(v);
+    b.onclick=()=>{if(lock)return;if(v===ans){lock=true;right++;b.classList.remove("nr-glow");b.classList.add("right");popSnd();fanfare();burstAt(b);
         const fin=RD.hit("num:"+lang+v,disp(v),AR?`صح! عددها ${disp(v)}`:`Yes! There are ${v}.`);setTimeout(()=>{if(fin)RD.finish();else round()},1500)}
       else{buzz();RD.miss(b,rb,()=>{},AR?"المس كل واحد وعُدّ: ١، ٢، ٣...":"Touch each one and count: 1, 2, 3...")}};box.appendChild(b)})}
 function startGame(){RD=RD||NajmaRound({card:gm.querySelector(".card"),ar:lang==="ar",again:startGame});right=0;document.getElementById("gScore").textContent="";

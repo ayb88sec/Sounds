@@ -279,3 +279,6 @@ window.NAJMA.aiSay=function(text,lang,rate){const id=++aiRun;if(aiA){aiA.onended
     if(ONLINE){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}
     else navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 })();
+
+/* Emirati wording for the child (emirati.js, user 2026-12-06) */
+(function(){try{if(/(parent|guide|families|exam|home\d?|story-[a-z]+)\.html$/.test(location.pathname))return;var s=document.createElement("script");s.src="emirati.js?v=3";(document.head||document.documentElement).appendChild(s)}catch(e){}})();
