@@ -178,11 +178,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .pzt{display:grid;grid-template-columns:repeat(4,92px);gap:8px;max-height:560px;overflow:auto;align-content:center}
 .pzt .pp{width:92px;height:92px;border-radius:16px;background:#fffaf0;border:3px solid #fff;box-shadow:0 4px 0 #d9b77a;display:grid;place-items:center;position:relative;touch-action:none;cursor:grab}
 .pzt .pp canvas{max-width:80px;max-height:80px;pointer-events:none}.pzt .pp b{position:absolute;top:2px;inset-inline-start:6px;font:800 18px "Fredoka",system-ui;color:#13275a}
-.hs{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
-.hsb{position:relative;width:960px;height:520px;border-radius:24px;overflow:hidden;border:5px solid #fff;box-shadow:0 8px 24px rgba(120,70,20,.22);background-size:cover;background-position:center}
-.hsb img.hid{position:absolute;pointer-events:none}.hsb .ring{position:absolute;border:5px solid #e03131;border-radius:50%;pointer-events:none;animation:pop .35s}
-.hsl{display:flex;gap:10px;background:#fff;border-radius:20px;padding:6px 14px;box-shadow:0 4px 0 #d9b77a}
-.hsl span{width:64px;height:64px;display:grid;place-items:center;position:relative}.hsl img{max-width:58px;max-height:58px}.hsl span.got::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:900 44px system-ui;color:#2f9e44;text-shadow:0 0 6px #fff}
+.hs{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;width:min(100%,960px);align-self:center}
+.hunt-top,.hunt-dock{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hunt-top h2,.hunt-progress{margin:0;border:2px solid white;border-radius:999px;background:linear-gradient(#fffdf6,#fbeccb);box-shadow:0 4px #e6c993;color:#1d2a5c;padding:3px 16px}
+.hunt-progress{direction:ltr;unicode-bidi:bidi-override;font:800 22px/1.4 system-ui}
+.hsb{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:24px;outline:4px solid white;box-shadow:0 9px 24px #78461440;touch-action:none}
+.hunt-scene{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
+.hunt-scene .hid,.hunt-found{position:absolute;aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%) rotate(var(--angle,0deg));pointer-events:none}
+.hunt-found{border:3px solid #7be0c9;border-radius:50%;box-shadow:0 0 0 2px #235f62,inset 0 0 0 2px #fff5}
+.hunt-lens{position:absolute;width:170px;height:170px;overflow:hidden;transform:translate(-50%,-50%);border:5px solid #f8e4ac;border-radius:50%;box-shadow:0 0 0 2px #1d2a5c,0 5px 20px #13275a77;pointer-events:none}
+.hunt-lens .hunt-scene{inset:auto;left:0;top:0;transform-origin:0 0}
+.hunt-quadrant{position:absolute;width:50%;height:50%;border:3px dashed #ffdb7c;border-radius:16px;background:#ffdc7538;pointer-events:none}
+.hunt-cursor{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border:2px solid #173149;outline:2px solid white;border-radius:50%;pointer-events:none;z-index:2}
+.hunt-dock{min-height:68px;padding:6px 10px;border:3px solid white;border-radius:22px;background:linear-gradient(#fffdf6,#fbeccb);box-shadow:0 5px #d9b77a}
+.hsl,.hunt-tools{display:flex;gap:8px;align-items:center}
+.hsl button,.hunt-tool{display:grid;place-items:center;width:55px;height:55px;position:relative;border:2px solid #efdbb2;background:#fffaf0;border-radius:13px}
+.hsl img{width:43px;height:43px;object-fit:contain;pointer-events:none}
+.hsl button.got{background:#dff2e7;border-color:#93cbb6}
+.hsl button.got::after{content:"✓";position:absolute;inset-inline-end:1px;bottom:0;border-radius:50%;width:21px;height:21px;background:#1f7f74;color:#fff;font:800 16px/21px system-ui;text-align:center}
+.hsl button[aria-pressed=true],.hunt-tool[aria-pressed=true]{outline:2px solid #1f7f74;outline-offset:1px}
+.hunt-tool svg{width:35px;height:35px}
+.hunt-tool:disabled{opacity:.55}
+.hunt-next.btn{min-width:54px;min-height:48px;padding:0 13px;--c:#1f7f74;font-size:28px}
+.hunt-next[hidden],.hunt-quadrant[hidden],.hunt-cursor[hidden],.hunt-lens[hidden]{display:none}
+.hsb:focus-visible,.hsl button:focus-visible,.hunt-tool:focus-visible,.hunt-next:focus-visible{outline:3px solid #1d2a5c;outline-offset:3px}
 /* play scale */
 .scale .pan{transition:top .6s var(--pop)}
 .pan .blk2{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap-reverse;width:150px;justify-content:center;align-items:flex-end;gap:2px}
@@ -621,24 +640,175 @@ const PZA=[["camel","الجمل","#ffe8cc"],["falcon","الصقر","#d0ebff"],["
 const pzSrc=k=>PZREADY?`img/x/pz_${k}.webp`:A({camel:"k_camel",falcon:"bird"}[k]||k);let PZREADY=true;
 act({id:"puzzle",sec:"disc",name:"لوحة الملصقات",sub:"Sticker puzzle",pv:"elephant",rounds:()=>{const L=shuf(PZA).slice(0,3);return [()=>puzzleRound(pzSrc(L[0][0]),8,1,L[0][2]),()=>puzzleRound(pzSrc(L[1][0]),14,1,L[1][2]),()=>puzzleRound(pzSrc(L[2][0]),20,0,L[2][2])]}});
 /* ===== FIND THE HIDDEN THINGS (user 2026-11-21, inspired by concentration books): small things hidden in a busy picture ===== */
-const HSOBJ=["strawberry","apple","ball","key","shell","starfish","duck","banana","clock","cup","bee","butterfly","carrot","cookie","crayon","dice","donut","envelope","gift","hat","icecream","orange","scissors","snowflake","spoon","sun","watermelon","r_star","ring","bird","fork","grapes"].filter(k=>k!=="key");
-const HSSC=["souq","beach","park","classroom"],HSAR={souq:"السوق",beach:"البحر",park:"الحديقة",classroom:"الصف"};let HSREADY=true;
-function hideRound(sc,cnt,size,turn,decoys){const v=view(`<div class="q"></div><div class="hs"><div class="hsb"></div><div class="hsl"></div></div>`);ask((G==="g"?"دوّري":"دوّر")+" على الأشياء المخفية في "+HSAR[sc]);
- /* harder (user 2026-11-21: "very very easy"): many look-alike things everywhere, the ones to find are small, turned, a bit faded into the picture and partly covered */
- const B=v.querySelector(".hsb"),Lst=v.querySelector(".hsl");B.style.backgroundImage=`url(${HSREADY?`img/x/hs_${sc}.webp`:"img/approved/scene-maths-souq.webp"})`;
- const W=960,H=520,all=shuf(HSOBJ),objs=all.slice(0,cnt),dec=[];for(let i=0;i<decoys;i++)dec.push(all[cnt+(i%(all.length-cnt))]);
- const pos=[],place=(k,sz,isT)=>{let x,y,t=0;do{x=20+Math.random()*(W-40-sz);y=20+Math.random()*(H-40-sz);t++}while(t<80&&isT&&pos.some(p=>p.t&&Math.hypot(p.x-x,p.y-y)<sz*2.2));const p={k,x,y,sz,t:isT,found:false};pos.push(p);return p};
- objs.forEach(k=>place(k,size,1));dec.forEach(k=>place(k,size*(0.8+Math.random()*.6),0));
- shuf(pos.slice()).forEach(p=>{const im=document.createElement("img");im.className="hid";im.src=A(p.k);
-  im.style.cssText=`left:${p.x}px;top:${p.y}px;width:${p.sz}px;height:${p.sz}px;object-fit:contain;transform:rotate(${turn?(Math.random()*160-80):(Math.random()*40-20)}deg) scaleX(${Math.random()<.5?-1:1});opacity:${p.t?(turn?.7:.8):.85};filter:saturate(${turn?.55:.75}) brightness(.95)`;B.appendChild(im)});
- pos.filter(p=>p.t).forEach(p=>{const s=document.createElement("span");s.innerHTML=`<img src="${A(p.k)}">`;Lst.appendChild(s);p.li=s});
- const T=pos.filter(p=>p.t);let left=cnt,last=Date.now(),hintT=setInterval(()=>{if(!document.body.contains(B))return clearInterval(hintT);if(Date.now()-last>25000){last=Date.now();const p=T.find(q=>!q.found);if(!p)return;
-  const side=(p.y<H/2?"فوق":"تحت")+" "+(p.x<W/2?"على اليسار":"على اليمين");fal("point",(G==="g"?"دوّري ":"دوّر ")+side);say("دَوِّر "+side,"ar")}},2000);
- B.addEventListener("pointerdown",e=>{const R=B.getBoundingClientRect(),k=B.clientWidth/R.width,bx=(e.clientX-R.left)*k,by=(e.clientY-R.top)*k;last=Date.now();
-  const p=T.find(q=>!q.found&&Math.hypot(q.x+q.sz/2-bx,q.y+q.sz/2-by)<q.sz*.6);
-  if(!p){tone(220,.08,0,"sine",.04);return}p.found=true;const r=document.createElement("div");r.className="ring";r.style.cssText=`left:${p.x-10}px;top:${p.y-10}px;width:${p.sz+20}px;height:${p.sz+20}px;z-index:5`;B.appendChild(r);p.li.classList.add("got");sOk();
-  if(--left===0){clearInterval(hintT);confetti();setTimeout(()=>{good(G==="g"?"عيونج قوية! لقيتي كل شي":"عيونك قوية! لقيت كل شي");setTimeout(RUN.next,1800)},300)}})}
-act({id:"hidden",sec:"disc",name:"ابحث عن المخفي",sub:"Find the hidden things",pv:"r_star",rounds:()=>{const S=shuf(HSSC);return [()=>hideRound(S[0],5,52,0,22),()=>hideRound(S[1],6,44,1,32),()=>hideRound(S[2],7,36,1,45)]}});
+const HSOBJ=["strawberry","apple","ball","shell","starfish","duck","banana","clock","cup","bee","butterfly","carrot","cookie","crayon","dice","donut","envelope","gift","hat","icecream","orange","scissors","snowflake","spoon","sun","watermelon","r_star","ring","bird","fork","grapes"];
+const HSSC=[["souq","السوق"],["beach","البحر"],["park","الحديقة"],["classroom","الصف"]];
+const HSNAMES=["فراولة","تفاحة","كرة","صدفة","نجمة البحر","بطة","موزة","ساعة","كوب","نحلة","فراشة","جزرة","بسكويت","قلم تلوين","نرد","دونات","ظرف","هدية","قبعة","آيس كريم","برتقالة","مقص","ندفة ثلج","ملعقة","شمس","بطيخة","نجمة","خاتم","عصفور","شوكة","عنب"];
+function hideRound([scene,title],count,size,turn,decoys,final){
+ const v=view(`<div class="hs">
+  <div class="hunt-top"><h2>${title}</h2><div class="hunt-progress" role="status"></div></div>
+  <div class="q sr-memory"></div>
+  <div class="hsb" tabindex="0" role="group" aria-label="ساحة البحث" aria-describedby="hunt-keys">
+   <span class="sr-memory" id="hunt-keys">حرّك بالأسهم واضغط إدخال للاختيار.</span>
+   <div class="hunt-scene" aria-hidden="true"></div>
+   <div class="hunt-quadrant" hidden></div><div class="hunt-cursor" hidden></div>
+   <div class="hunt-lens" hidden aria-hidden="true"></div>
+  </div>
+  <div class="hunt-dock">
+   <div class="hsl" role="group" aria-label="صور الأشياء المخبأة"></div>
+   <div class="hunt-tools">
+    <button class="hunt-tool" data-lens aria-label="عدسة مكبرة" aria-pressed="false" title="عدسة مكبرة"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="16" r="11" fill="#beebe8" stroke="#1d2a5c" stroke-width="3"/><path d="m25 25 10 10" fill="none" stroke="#1d2a5c" stroke-width="5" stroke-linecap="round"/><path d="M12 16h10m-5-5v10" stroke="#1d2a5c" stroke-width="2.5"/></svg></button>
+    <button class="hunt-tool" data-hint aria-label="تلميح" title="تلميح"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l4.5 12.5L37 19l-12.5 4.5L20 36l-4.5-12.5L3 19l12.5-4.5Z" fill="#ffd86d" stroke="#9a631f" stroke-width="2.4" stroke-linejoin="round"/></svg></button>
+    <button class="btn hunt-next" hidden aria-label="${final?"إنهاء اللعبة":"المكان التالي"}"><span aria-hidden="true">${final?"✓":"←"}</span></button>
+   </div>
+  </div>
+ </div>`);
+ ask((G==="g"?"دوّري":"دوّر")+" على الأشياء المخفية في "+title);
+ const board=v.querySelector(".hsb"),art=v.querySelector(".hunt-scene"),clues=v.querySelector(".hsl");
+ const lens=v.querySelector(".hunt-lens"),lensButton=v.querySelector("[data-lens]"),hint=v.querySelector("[data-hint]");
+ const next=v.querySelector(".hunt-next"),quadrant=v.querySelector(".hunt-quadrant"),cursor=v.querySelector(".hunt-cursor");
+ const progress=v.querySelector(".hunt-progress"),run=RUN;
+ art.style.backgroundImage=`url(img/x/hs_${scene}.webp)`;
+ const W=960,H=470,all=shuf(HSOBJ);
+ const grid=shuf(Array.from({length:28},(_,i)=>[(i%7+.5)*W/7,(Math.floor(i/7)+.5)*H/4]));
+ const targets=all.slice(0,count).map(k=>{
+  const [x,y]=grid.pop();
+  return {k,x:x+Math.random()*38-19,y:y+Math.random()*32-16,sz:size,found:false};
+ });
+ const extras=[];
+ for(let i=0;i<decoys;i++){
+  const sz=size*(.85+Math.random()*.48);
+  for(let attempt=0;attempt<24;attempt++){
+   const x=sz+Math.random()*(W-sz*2),y=sz+Math.random()*(H-sz*2);
+   if([...targets,...extras].some(p=>Math.hypot(x-p.x,y-p.y)<(sz+p.sz)*.58))continue;
+   extras.push({k:all[count+i%(all.length-count)],x,y,sz});break;
+  }
+ }
+ function markPosition(el,p){
+  el.style.left=p.x/W*100+"%";
+  el.style.top=p.y/H*100+"%";
+  el.style.width=p.sz/W*100+"%";
+ }
+ shuf([...extras,...targets]).forEach(p=>{
+  const im=new Image();
+  im.className="hid";
+  im.alt="";
+  im.src=A(p.k);
+  markPosition(im,p);
+  im.style.setProperty("--angle",(Math.random()-.5)*(turn?130:34)+"deg");
+  im.style.opacity=targets.includes(p)?(turn?.79:.92):.83;
+  art.appendChild(im);
+ });
+ const enlarged=art.cloneNode(true);
+ lens.appendChild(enlarged);
+ let chosen=null,found=0,lensOn=false,hintTimer,press=null,keyPoint={x:W/2,y:H/2};
+ function objectName(p){return HSNAMES[HSOBJ.indexOf(p.k)]}
+ function update(){
+  progress.textContent=`${ad(found)} / ${ad(count)}`;
+  progress.setAttribute("aria-label",`وجدت ${ad(found)} من ${ad(count)}`);
+ }
+ update();
+ targets.forEach(target=>{
+  const button=document.createElement("button"),img=new Image();
+  img.src=A(target.k);
+  img.alt="";
+  button.appendChild(img);
+  button.setAttribute("aria-label",objectName(target));
+  button.setAttribute("aria-pressed","false");
+  button.onclick=()=>{
+   chosen?.clue.setAttribute("aria-pressed","false");
+   chosen=target;
+   button.setAttribute("aria-pressed","true");
+   say(objectName(target),"ar");
+  };
+  target.clue=button;
+  clues.appendChild(button);
+ });
+ function moveLens(point){
+  const x=point.x/W*board.clientWidth,y=point.y/H*board.clientHeight;
+  lens.style.left=x+"px";
+  lens.style.top=y+"px";
+  enlarged.style.width=board.clientWidth+"px";
+  enlarged.style.height=board.clientHeight+"px";
+  enlarged.style.transform=`translate(${lens.clientWidth/2-x*2}px,${lens.clientHeight/2-y*2}px) scale(2)`;
+ }
+ function setLens(on){
+  lensOn=on;
+  lens.hidden=!on;
+  lensButton.setAttribute("aria-pressed",String(on));
+  if(on)moveLens(keyPoint);
+ }
+ lensButton.onclick=()=>{sTap();setLens(!lensOn)};
+ hint.onclick=()=>{
+  const target=chosen&&!chosen.found?chosen:targets.find(p=>!p.found);
+  if(!target)return;
+  sTap();clearTimeout(hintTimer);
+  quadrant.style.left=target.x>=W/2?"50%":"0%";
+  quadrant.style.top=target.y>=H/2?"50%":"0%";
+  quadrant.hidden=false;
+  hintTimer=setTimeout(()=>quadrant.hidden=true,2000);
+ };
+ function tap(point){
+  const target=targets.find(p=>!p.found&&Math.hypot(p.x-point.x,p.y-point.y)<p.sz*.63);
+  if(!target||found===count)return;
+  target.found=true;
+  const marker=document.createElement("span");
+  marker.className="hunt-found";
+  markPosition(marker,{...target,sz:target.sz+12});
+  art.appendChild(marker);
+  enlarged.appendChild(marker.cloneNode());
+  target.clue.classList.add("got");
+  target.clue.setAttribute("aria-pressed","false");
+  target.clue.disabled=true;
+  if(chosen===target){chosen=null;clearTimeout(hintTimer);quadrant.hidden=true}
+  found++;
+  update();
+  sOk();say(objectName(target),"ar");
+  if(found===count){
+   clearTimeout(hintTimer);
+   quadrant.hidden=true;
+   setLens(false);
+   hint.disabled=lensButton.disabled=true;
+   next.hidden=false;
+   next.focus();
+  }
+ }
+ function pointerPoint(e){
+  const r=board.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};
+ }
+ board.onpointerdown=e=>{
+  if(press||e.button!==0||found===count)return;
+  board.setPointerCapture(e.pointerId);
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  if(lensOn)moveLens(pointerPoint(e));
+ };
+ board.onpointermove=e=>{
+  if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>9)press.moved=true;
+  if(lensOn)moveLens(pointerPoint(e));
+ };
+ board.onpointerup=e=>{
+  if(press?.id!==e.pointerId)return;
+  if(!press.moved)tap(pointerPoint(e));
+  press=null;
+ };
+ board.onpointercancel=board.onlostpointercapture=e=>{if(press?.id===e.pointerId)press=null};
+ board.onkeydown=e=>{
+  const step=e.shiftKey?42:17;
+  const offset={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+  if(!offset&&e.key!=="Enter"&&e.key!==" ")return;
+  e.preventDefault();
+  if(offset){
+   keyPoint={x:Math.min(W,Math.max(0,keyPoint.x+offset[0])),y:Math.min(H,Math.max(0,keyPoint.y+offset[1]))};
+   cursor.style.left=keyPoint.x/W*100+"%";
+   cursor.style.top=keyPoint.y/H*100+"%";
+   cursor.hidden=false;
+   if(lensOn)moveLens(keyPoint);
+  }else tap(keyPoint);
+ };
+ board.onblur=()=>cursor.hidden=true;
+ next.onclick=()=>{if(v.isConnected&&RUN===run){next.disabled=true;run.next()}};
+}
+act({id:"hidden",sec:"disc",name:"ابحث عن المخفي",sub:"Find the hidden things",pv:"r_star",rounds:()=>{const scenes=shuf(HSSC);return [[5,56,false,22],[6,50,true,30],[7,44,true,39]].map(([count,size,turn,extras],i)=>()=>hideRound(scenes[i],count,size,turn,extras,i===2))}});
 /* ===== PLAY SCALE (user 2026-11-20): drag coloured blocks onto the pans and watch it tip; small block = 1, big block = 2 ===== */
 const BCOL=["#e03131","#1c7ed6","#2f9e44","#fcc419","#7048e8","#f06595"];
 function scaleTable(o){const v=view(`<div class="q"></div><div class="big" style="flex-direction:column;gap:34px"><div class="scale" style="height:330px"><img class="stand" src="${A("stand")}">
