@@ -333,7 +333,7 @@ svg.road{position:absolute;inset:0;width:100%;height:100%}
 /* buildings stay still; only the dhow rocks gently on the water. A tap still gives a short bounce */
 #stage .bld.mk{animation:none}
 #stage .bld.mk.hit{animation:bhit .6s var(--bounce)}
-#stage .bld.mk img[src$="dhow.webp"]{transform-origin:50% 90%;animation:rock 3.2s ease-in-out infinite alternate}
+#stage .bld.mk img[src$="dhow.webp"]{transform-origin:50% 90%;animation:none}/* the dhow stays still too (user 2026-12-07) */
 @keyframes rock{from{transform:rotate(-1.2deg) translateY(0)}to{transform:rotate(1.2deg) translateY(-.4cqh)}}
 #map #stagebg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom;transform:none;z-index:0}
 #map #wf,#wbar2{display:none!important}
@@ -468,6 +468,17 @@ svg.road{position:absolute;inset:0;width:100%;height:100%}
 #shelves .shelf{align-items:flex-end;padding-bottom:3.2%!important}
 #shelves .shelf::before{content:"";position:absolute;left:2%;right:2%;bottom:13%;height:10px;border-radius:50%;background:radial-gradient(rgba(40,20,5,.35),rgba(40,20,5,0) 70%);z-index:0}
 @media (max-height:540px){#shelves .sbook .plq{font-size:10px!important;padding:1px 6px!important}#shelves{border-width:9px;padding:4% 3% 3%}}
+</style>
+<style>
+/* the stories tent in the village */
+/* village arc with seven places (approved 2026-12-06): the fort a little smaller and higher, the stories place at the bottom right */
+#stage .bld[data-k="ar"]{transform-origin:50% 100%;scale:.8;translate:0 -19.3%}
+#stage .lab[data-k="ar"]{translate:0 -262%}
+@media (max-height:540px){#stage .bld[data-k="ar"]{scale:.72;translate:0 -6%}#stage .lab[data-k="ar"]{translate:0 -170%}}
+#stage .storytent{position:absolute;z-index:2;left:auto!important;right:1.5%;bottom:5%;width:min(29%,calc(var(--u)*43));height:auto;aspect-ratio:874/438;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+#stage .storytent img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 8px 10px rgba(110,70,15,.3))}
+#stage .storytent.go,#stage .storytent:active{transform:scale(1.05) translateY(-6px)}
+#stage .storylab{position:absolute;z-index:3;left:auto!important;right:calc(1.5% + min(14.5%,calc(var(--u)*21.5)));bottom:1%;transform:translateX(50%)}
 </style>
 </head>
 <body>
@@ -823,8 +834,12 @@ function drawAll(){const ks=ALLK.filter(k=>vis(k).length);if(!allK||!ks.includes
 {const isStory=a=>a&&/^p_story/.test(a.id),COV={p_storymoh:"img/story/moh/approved.webp",p_storyalya:"img/story/alya-rw/r6_first.jpg",p_storynoura:"img/story/noura/n1_first.jpg",p_storysara:"img/story/sara/s1_first.jpg",p_storyroudha:"img/story/roudha/d1_first.jpg",p_storyshaikha:"img/story/shaikha/k1_first.jpg"};
   const st=CATS.name.apps.filter(isStory);
   if(st.length){PLACE.story={p:"p_tent",bg:"bg_tent",c:"#8a5a0c",name:"القصص",lang:"ar"};CATS.story={t:"القصص",e:"Stories",ic:"l_book",apps:st};if(typeof SCN!=="undefined")SCN.story=SCN.name;
-    const card={id:"storyShelf",href:"world.html#c=story&from=name",glyph:"",name:"القصص",sub:"",bg:"",key:"_none",total:0};if(typeof PLAYIC!=="undefined")PLAYIC.storyShelf="l_book";
-    CATS.name.apps=[card].concat(CATS.name.apps.filter(a=>!isStory(a)));NAJMA.settings.apps.storyShelf=true}
+    CATS.name.apps=CATS.name.apps.filter(a=>!isStory(a))}
+  /* مجلس القصص: GPT's approved stories tent (2026-12-06) in the village, bottom right under the fort, clear of the sign and the falcon */
+  const _dm=drawMap;drawMap=function(){_dm();const S=document.getElementById("stage");if(!S||!vis("story").length||S.querySelector(".storytent"))return;
+    const go=()=>{sPop();const t=S.querySelector(".storytent");if(t)t.classList.add("go");setTimeout(()=>{location.hash="c=story"},260)};
+    const b=document.createElement("button");b.className="bld nb mk storytent";/* mk: stays still like the other buildings */b.setAttribute("aria-label","مجلس القصص");b.innerHTML='<img src="img/approved/village-stories-house.png" alt="">'/* GPT's storybook house (2026-12-06), not a tent */;b.onclick=go;
+    const l=document.createElement("button");l.className="lab storylab";l.dir="auto";l.textContent="مجلس القصص";l.onclick=go;S.append(b,l)};
   const _dr=drawRoad;drawRoad=function(k){
     if(k!=="story")return _dr(k);
     const o=PLACE.name,oc=CATS.name.apps;PLACE.name=PLACE.story;CATS.name.apps=CATS.story.apps;try{_dr("name")}finally{PLACE.name=o;CATS.name.apps=oc}
