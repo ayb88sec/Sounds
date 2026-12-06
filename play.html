@@ -327,6 +327,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .free-paint-view .paint-tools [data-tool]{display:grid;grid-template-rows:31px 19px;justify-items:center;min-width:58px;padding:3px 6px}
 .free-paint-view .paint-tools [data-tool] svg:first-child{width:31px;height:31px}
 .free-paint-view .paint-tools .paint-tool-example{width:42px;height:19px;color:var(--paint-example-color);filter:drop-shadow(0 0 1px #17314980)}
+.habitat-memory{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 22px 14px;border:3px solid #fff9e9;border-radius:29px;background:linear-gradient(#fff4d7de,#fff4d7bc),var(--habitat) center/cover;box-shadow:0 6px 0 #debd87;color:#1d2a5c}
+.memory-top,.memory-footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.memory-top h2{margin:0;font-size:30px}
+.memory-trail{display:flex;gap:7px}
+.memory-trail img{display:block;width:53px;height:36px;object-fit:cover;border-radius:9px;opacity:.62;border:2px solid #fff}
+.memory-trail img.current{opacity:1;border-color:#1f7f74;outline:2px solid #fff;outline-offset:1px}
+.sr-memory{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.memory-board{flex:1;min-height:0;align-self:center;width:min(100%,600px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:11px}
+.memory-card{min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden;border:3px solid #fff;border-radius:19px;background:linear-gradient(145deg,#fff5d2,#e8ba6d);box-shadow:0 4px #b98447;transition:transform .16s var(--ease)}
+.memory-card:active:not(:disabled){transform:scale(.96)}
+.memory-card img{width:100%;height:100%;max-height:100%;object-fit:contain;min-height:0;min-width:0;grid-area:1/1}
+.memory-card .memory-back{width:38%;height:56%}
+.memory-card .memory-face{display:none;padding:6px}
+.memory-card[data-state="open"],.memory-card[data-state="matched"]{background:#fffaf0}
+.memory-card[data-state="open"] .memory-back,.memory-card[data-state="matched"] .memory-back{display:none}
+.memory-card[data-state="open"] .memory-face,.memory-card[data-state="matched"] .memory-face{display:block}
+.memory-card[data-state="matched"]{background:#d9f0e7;box-shadow:0 4px #79b6a6;border-color:#eefcf5}
+.memory-card:focus-visible,.memory-next:focus-visible{outline:3px solid #1d2a5c;outline-offset:3px}
+.memory-album{display:flex;gap:5px;flex-wrap:wrap}
+.memory-album span{width:44px;height:43px;border:2px dashed #c69b60;border-radius:11px;background:#fff7e3;display:grid;place-items:center}
+.memory-album span:has(img){border:2px solid #91bdb0;background:#e9f6ef}
+.memory-album img{width:100%;height:38px;object-fit:contain}
+.memory-next.btn{min-width:54px;min-height:48px;padding:0 13px;--c:#1f7f74;font-size:28px}
+.memory-next[hidden]{display:none}
 /* sticker scene */
 .scn{position:relative;flex:1;border-radius:26px;overflow:hidden;box-shadow:0 8px 24px rgba(120,70,20,.2);background-size:cover;background-position:center}
 .scn .placed{position:absolute;width:110px;transform:translate(-50%,-50%);touch-action:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
@@ -718,12 +742,87 @@ act({id:"fruitveg",sec:"disc",name:"فواكه وخضروات",sub:"Fruit and ve
   onGood:(el,t)=>{const im=document.createElement("img");im.src=el.querySelector("img").src;im.style.width="76px";t.querySelector(".dock").appendChild(im)}})})});
 act({id:"routine",sec:"disc",name:"ماذا نستخدم؟",sub:"What do we use?",pv:"brush",rounds:()=>{const R=shuf(ROUT);return [0,1].map(r=>()=>{const s=R.slice(r*2,r*2+2);
  dragRound({q:"شو نستخدم في كل وقت؟",targets:s.map(x=>({k:x[0],img:x[0],w:260,h:240,say:x[2]})),items:s.flatMap(x=>x[1].map(k=>({k:x[0],img:k}))),itemW:100,itemH:100})})}});
-act({id:"memory",sec:"disc",name:"لعبة الذاكرة",sub:"Memory game",pv:"parrot",rounds:()=>[()=>{const P=pickN(ANI,6),cards=shuf([...P,...P]);const v=view(`<div class="q"></div><div class="big"><div id="mg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;height:min(68vh,520px);aspect-ratio:4/3"></div></div>`);
- ask("اقلب بطاقتين ودوّر على الزوج");let open=[],found=0,lock=false;
- cards.forEach(k=>{const b=document.createElement("button");b.className="opt";b.style.cssText="width:100%;height:100%;background:linear-gradient(135deg,#ffd76a,#f5a700);perspective:600px";b.innerHTML=`<img src="${A("r_star")}" style="width:46%">`;
-  b.onclick=()=>{if(lock||b.dataset.o)return;sTap();b.dataset.o=1;b.style.background="#fff";b.innerHTML=`<img src="${A(k)}" style="animation:pop .3s var(--pop)">`;open.push([b,k]);
-   if(open.length===2){lock=true;const [[b1,k1],[b2,k2]]=open;if(k1===k2){setTimeout(()=>{b1.classList.add("good");b2.classList.add("good");sOk();say(AN[k1][0],"ar");open=[];lock=false;if(++found===6)setTimeout(RUN.next,800)},350)}
-    else setTimeout(()=>{[b1,b2].forEach(x=>{delete x.dataset.o;x.style.background="linear-gradient(135deg,#ffd76a,#f5a700)";x.innerHTML=`<img src="${A("r_star")}" style="width:46%">`});open=[];lock=false},900)}};v.querySelector("#mg").appendChild(b)})}]});
+const MEMORY_HABITATS=[
+ {title:"المزرعة",scene:"scfarm",size:4,animals:["horse","cow","goat","sheep","duck","hen","dog","cat"]},
+ {title:"البحر",scene:"scsea",size:6,animals:["whale","dolphin","turtle","octopus","clownfish","crab","shark","starfish"]},
+ {title:"البرّية",scene:"scmeadow",size:8,animals:["lion","giraffe","elephant","zebra","rabbit","bird","butterfly","bee"]}
+];
+function habitatMemory(habitat,index){
+ const animals=pickN(habitat.animals,habitat.size),cards=shuf([...animals,...animals]);
+ const run=RUN;
+ const v=view(`<section class="habitat-memory" style="--habitat:url('${A(habitat.scene)}')">
+  <div class="memory-top">
+   <h2>${habitat.title}</h2>
+   <div class="memory-trail" aria-label="المرحلة ${ad(index+1)} من ${ad(MEMORY_HABITATS.length)}">${MEMORY_HABITATS.map((place,i)=>`<img class="${i===index?"current":""}" src="${A(place.scene)}" alt="">`).join("")}</div>
+  </div>
+  <div class="sr-memory q"></div>
+  <div id="mg" class="memory-board" role="group" aria-label="بطاقات الحيوانات"></div>
+  <div class="memory-footer">
+   <div class="memory-album" role="status"></div>
+   <button class="btn memory-next" hidden aria-label="${index+1===MEMORY_HABITATS.length?"إنهاء اللعبة":"المكان التالي"}"><span aria-hidden="true">←</span></button>
+  </div>
+ </section>`);
+ ask("اقلب بطاقتين ودوّر على الزوج");
+ const grid=v.querySelector("#mg"),album=v.querySelector(".memory-album"),next=v.querySelector(".memory-next");
+ const name=k=>AN[k]?.[0]||"حيوان";
+ const slots=Array.from({length:habitat.size},()=>document.createElement("span"));
+ album.append(...slots);
+ const announce=found=>album.setAttribute("aria-label",`وجدت ${ad(found)} من ${ad(habitat.size)} أزواج`);
+ announce(0);
+ let first=null,found=0,busy=false;
+ function cover(card){
+  card.button.dataset.state="covered";
+  card.button.setAttribute("aria-label",`بطاقة ${ad(card.position+1)}`);
+ }
+ cards.forEach((key,position)=>{
+  const button=document.createElement("button");
+  const card={key,position,button};
+  button.className="memory-card";
+  button.innerHTML=`<img class="memory-back" src="${A("r_star")}" alt=""><img class="memory-face" src="${A(key)}" alt="">`;
+  cover(card);
+  button.onclick=()=>{
+   if(busy||button.dataset.state!=="covered")return;
+   sTap();
+   button.dataset.state="open";
+   button.setAttribute("aria-label",name(key));
+   if(!first){first=card;return}
+   const pair=[first,card];
+   first=null;
+   busy=true;
+   setTimeout(()=>{
+    if(!v.isConnected||RUN!==run)return;
+    if(pair[0].key!==key){
+     pair.forEach(cover);
+     busy=false;
+     return;
+    }
+    const keyboardFocus=pair.some(match=>match.button.matches(":focus-visible"));
+    pair.forEach(match=>{
+     match.button.dataset.state="matched";
+     match.button.disabled=true;
+    });
+    const image=new Image();
+    image.src=A(key);
+    image.alt=name(key);
+    slots[found++].replaceChildren(image);
+    announce(found);
+    sOk();say(name(key),"ar");
+    if(found===habitat.size){
+     next.hidden=false;
+     next.focus();
+    }else if(keyboardFocus)grid.querySelector('button[data-state="covered"]').focus();
+    busy=false;
+   },pair[0].key===key?320:850);
+  };
+  grid.appendChild(button);
+ });
+ next.onclick=()=>{
+  if(!v.isConnected||RUN!==run)return;
+  next.disabled=true;
+  run.next();
+ };
+}
+act({id:"memory",sec:"disc",name:"لعبة الذاكرة",sub:"Memory game",pv:"parrot",rounds:()=>MEMORY_HABITATS.map((habitat,index)=>()=>habitatMemory(habitat,index))});
 act({id:"jigsaw",sec:"disc",name:"لغز الدب",sub:"Bear jigsaw",pv:"bear",rounds:()=>[()=>{const W=Math.min(SW()*.46,560),H=W*2/3,pw=W/3,phh=H/2;
  const v=view(`<div class="q"></div><div class="big" style="gap:30px;direction:ltr"><div id="board" style="position:relative;width:${W}px;height:${H}px;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(120,70,20,.15)"></div><div id="pcs" style="display:grid;grid-template-columns:repeat(2,${pw*.8}px);gap:12px"></div></div>`);
  ask("ركّب صورة الدب");const B=v.querySelector("#board"),PC=v.querySelector("#pcs");let left=6;
