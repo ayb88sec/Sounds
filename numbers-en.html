@@ -90,6 +90,7 @@ footer button{color:#fff;background:none;border:0;font:inherit;text-decoration:u
  .opts{grid-template-columns:repeat(3,1fr)!important;gap:10px!important;margin:6px 0!important}.opts button{font-size:34px!important;aspect-ratio:auto!important;padding:6px 0!important;border-radius:16px!important}
 }
 </style>
+<style>#npTabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px auto 10px}#npTabs button{border:0;border-radius:999px;padding:8px 18px;font:800 clamp(16px,2.2vh,22px) "Baloo Bhaijaan 2",system-ui;background:linear-gradient(#fffdf6,#fbe6c0);color:#13275a;box-shadow:0 4px 0 #e0bf86}#npTabs button.on{background:linear-gradient(#2cc2ae,#0b7f73);color:#fff;box-shadow:0 4px 0 #075d58}</style>
 </head>
 <body>
 <a href="home.html" id="homeBtn" aria-label="Home" style="position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:15;width:52px;height:52px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.18)">🏠</a>
@@ -140,10 +141,12 @@ footer button{color:#fff;background:none;border:0;font:inherit;text-decoration:u
 <script src="round.js?v=2"></script>
 <script src="writepad.js"></script>
 <script>
-const MAXN=(window.NAJMA&&NAJMA.settings.numMax)||20;
+const MAXN=((window.NAJMA&&NAJMA.settings.numMax)===10?10:100);
 const AR_D="٠١٢٣٤٥٦٧٨٩";const toAr=n=>String(n).replace(/\d/g,d=>AR_D[d]);
 const AR_W=["وَاحِد","اِثْنَان","ثَلَاثَة","أَرْبَعَة","خَمْسَة","سِتَّة","سَبْعَة","ثَمَانِيَة","تِسْعَة","عَشَرَة","أَحَدَ عَشَرَ","اِثْنَا عَشَرَ","ثَلَاثَةَ عَشَرَ","أَرْبَعَةَ عَشَرَ","خَمْسَةَ عَشَرَ","سِتَّةَ عَشَرَ","سَبْعَةَ عَشَرَ","ثَمَانِيَةَ عَشَرَ","تِسْعَةَ عَشَرَ","عِشْرُون"];
 const EN_W=["one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+/* numbers 21 to 100 (user 2026-12-06: "numbers add up to 100"), built by rule: وَاحِد وَعِشْرُون … مِئَة; twenty-one … one hundred */
+(function(){const U=["","وَاحِد","اِثْنَان","ثَلَاثَة","أَرْبَعَة","خَمْسَة","سِتَّة","سَبْعَة","ثَمَانِيَة","تِسْعَة"],TN=["","","عِشْرُون","ثَلَاثُون","أَرْبَعُون","خَمْسُون","سِتُّون","سَبْعُون","ثَمَانُون","تِسْعُون"],EU=["","one","two","three","four","five","six","seven","eight","nine"],ET=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];for(let n=21;n<=99;n++){const t=Math.floor(n/10),u=n%10;AR_W[n-1]=u?U[u]+" وَ"+TN[t]:TN[t];EN_W[n-1]=u?ET[t]+"-"+EU[u]:ET[t]}AR_W[99]="مِئَة";EN_W[99]="one hundred"})();
 const OBJ=["🍎","🎈","⭐","🐟","🌸","🚗","🧁","🦆","🍓","🐝","🍊","🦋","🍪","🐞","🌙","🐠","🍇","🐣","🍋","🎁"];
 const COLORS=["#ff5d73","#ffb020","#22c7b8","#4f8bff","#a66bff","#3fc35a"];
 const T={ar:{title:"الأرقام",hi:"اضغط على رقم وعُدّ معي! ⭐",game:"🎈 عُدّ واختر",write:"✏️ اكتب الأرقام",reset:"ابدأ من جديد",q:"كم عددها؟",prev:"➡️ السابق",next:"التالي ⬅️",w:"✏️ اكتبه",praise:["أحسنت!","رائع!","ممتاز!","شاطر!","برافو!"],again:"حاول مرة ثانية 💪",tap:"اضغط على الأشياء وعُدّها"},
@@ -163,7 +166,7 @@ const AUD=window.AUDIO_N||{};let enVoice=null,curAudio=null;
 function pv(){const v=speechSynthesis.getVoices();enVoice=v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if("speechSynthesis" in window){pv();speechSynthesis.onvoiceschanged=pv}
 function sayN(n,l=lang){
-  if(l==="ar"){const k="n"+n;if(AUD[k]){try{if(curAudio)curAudio.pause();curAudio=new Audio(AUD[k]);curAudio.play()}catch(e){}}return}
+  if(l==="ar"){const k="n"+n;if(AUD[k]){try{if(curAudio)curAudio.pause();curAudio=new Audio(AUD[k]);curAudio.play()}catch(e){}}else{try{NAJMA.aiSay(AR_W[n-1],"ar")}catch(e){}}return}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(EN_W[n-1]);u.lang="en-GB";if(enVoice)u.voice=enVoice;u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
 
 /* sfx + confetti */
@@ -199,7 +202,12 @@ function draw(){const t=T[lang];document.documentElement.lang=lang;document.docu
   document.getElementById("reset").textContent=t.reset;
   document.getElementById("tAr").classList.toggle("on",lang==="ar");document.getElementById("tEn").classList.toggle("on",lang==="en");
   grid.innerHTML="";grid.dir=lang==="ar"?"rtl":"ltr";
-  for(let n=1;n<=MAXN;n++){const b=document.createElement("button");b.className="tile"+(lang==="ar"?" ar":"")+(done[n]?" done":"")+(wrote[lang+n]?" wrote":"");
+  /* 20 numbers per page, so the board never scrolls; tabs ١–٢٠ … ٨١–١٠٠ */
+  const PG=20,pages=Math.ceil(MAXN/PG);if(typeof NPAGE==="undefined"||NPAGE==null){let f=1;while(f<=MAXN&&done[f])f++;window.NPAGE=Math.min(pages-1,Math.floor((Math.min(f,MAXN)-1)/PG))}
+  let tb=document.getElementById("npTabs");if(!tb){tb=document.createElement("div");tb.id="npTabs";grid.before(tb)}
+  tb.style.display=pages>1?"":"none";tb.dir=grid.dir;tb.innerHTML=Array.from({length:pages},(_,i)=>{const a=i*PG+1,b=Math.min(MAXN,a+PG-1);return `<button class="${i===NPAGE?"on":""}" data-p="${i}">${disp(a)}–${disp(b)}</button>`}).join("");
+  tb.querySelectorAll("button").forEach(x=>x.onclick=()=>{window.NPAGE=+x.dataset.p;popSnd();draw()});
+  for(let n=NPAGE*PG+1;n<=Math.min(MAXN,NPAGE*PG+PG);n++){const b=document.createElement("button");b.className="tile"+(lang==="ar"?" ar":"")+(done[n]?" done":"")+(wrote[lang+n]?" wrote":"");
     b.style.background=COLORS[(n-1)%6];b.style.animationDelay=(n*.025)+"s";b.textContent=disp(n);b.onclick=()=>openN(n,b);grid.appendChild(b)}}
 document.getElementById("tAr").onclick=()=>{lang="ar";save();popSnd();draw()};
 document.getElementById("tEn").onclick=()=>{lang="en";save();popSnd();draw()};

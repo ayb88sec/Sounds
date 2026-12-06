@@ -226,6 +226,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .dstamp{position:absolute;z-index:5;touch-action:none;cursor:move}.dstamp img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 3px #fff)}
 .dstamp .sb{position:absolute;width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#1f7f74;color:#fff;font:800 22px system-ui;display:grid;place-items:center;box-shadow:0 3px 0 #17665d;cursor:pointer}
 </style>
+<style>/* one back button only: the app's round back button; the game's own home button hid under it (user 2026-12-06) */html.v2 #top #home{display:none!important}html.v2 #top{padding-right:78px!important}</style>
 </head>
 <body>
 <div id="app">
@@ -244,7 +245,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
  <canvas id="conf"></canvas>
  <div id="end"><div class="st"></div><h1 id="endT">أحسنت!</h1><div class="row"><button class="btn" id="again" style="--c:#2567c9">مرة ثانية</button><button class="btn" id="back" style="--c:#2f9a57">ألعاب أخرى</button></div></div>
 </div>
-<div id="start"><img src="img/approved/mascot-falcon.webp" alt=""><button class="btn" id="go">يلا!</button></div>
+
 <script>
 const FM={wave:"nf_wave",point:"nf_point",clap:"nf_clap",thumb:"nf_thumb",think:"nf_think",wow:"nf_clap",jump:"nf_wave",talk1:"nf_talk",talk2:"nf_talk",blink:"nf_wave"};
 const $=s=>document.querySelector(s),A=n=>{if(n.startsWith("f_")||n.startsWith("nf_"))return "img/approved/mascot-falcon.webp";return `img/x/${n}.webp`},rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -305,7 +306,7 @@ function view(html){stage.innerHTML=`<div class="view">${html}</div>`;const v=st
 /* a game = sequence of rounds; each round fn(root,next,miss) */
 const SCN={math:"bg-lesson-maths",mathen:"bg-lesson-maths",en:"bg-lesson-english",ar:"bg-lesson-arabic",disc:"bg-lesson-name",lsn:"bg-lesson-islam"};
 function scene(n){$(".bgsc").style.backgroundImage=`url(img/approved/${n}.webp)`}
-function play(act){CUR=act;/* English activities read left to right (cards 1 2 3, from ... to, A B C) */stage.dir=act.en?"ltr":"rtl";scene(act.scene||SCN[act.sec]);$("#ttl").textContent=act.name;$("#ttl").dir=act.en?"ltr":"rtl";$("#end").classList.remove("on");location.hash=act.id;
+function play(act){CUR=act;askedQ="";/* English activities read left to right (cards 1 2 3, from ... to, A B C) */stage.dir=act.en?"ltr":"rtl";scene(act.scene||SCN[act.sec]);$("#ttl").textContent=act.name;$("#ttl").dir=act.en?"ltr":"rtl";$("#end").classList.remove("on");location.hash=act.id;
  const rounds=act.rounds();let i=0,miss=0;setProg(rounds.length,0);
  const next=()=>{i++;setProg(rounds.length,i);if(i>=rounds.length)return finish(act,miss);setTimeout(()=>rounds[i](),650)};
  RUN={next,miss:()=>miss++};rounds[0]();}
@@ -315,7 +316,8 @@ function finish(act,miss){const n=miss<=1?3:miss<=4?2:1;addStars(n,act.id);sWin(
 $("#again").onclick=()=>{sTap();play(CUR)};$("#back").onclick=()=>{sTap();goBack()};
 function good(msg,l){sOk();fal(rnd(["clap","thumb","wow"]),msg||praise(),l);if(msg)say(msg,l)}
 function bad(){sNo();RUN&&RUN.miss();fal("think","")}
-function ask(q,l){const e=stage.querySelector(".q");if(e){e.textContent=plain(q);e.dir=l==="en"?"ltr":"rtl"}say(q,l)}
+/* the same question is spoken once per game, not every round (user 2026-12-06: "the repeating question … is annoying"); 🔊 replays it */
+let askedQ="",askedIn=null;function ask(q,l){const e=stage.querySelector(".q");if(e){e.textContent=plain(q);e.dir=l==="en"?"ltr":"rtl"}if(q===askedQ&&askedIn===CUR){lastSay=[q,l];return}askedQ=q;askedIn=CUR;say(q,l)}
 $("#rep").onclick=()=>{sTap();if(lastSay)say(...lastSay)};
 /* ---------- generic: drag items to targets ---------- */
 /* cfg: q, lang, targets:[{k,img|html,cls,w,h,label,bc,cap}], items:[{k,img|html,w,h}], onGood(item,target) */
@@ -359,12 +361,12 @@ const feel=i=>FEEL[i][G==="g"?1:0],fe=i=>(G==="g"?"feg":"feb")+i;/* even = boy p
 const COL=[["red","أحمر","#e03131"],["blue","أزرق","#1c7ed6"],["green","أخضر","#2f9e44"],["yellow","أصفر","#fcc419"],["orange","برتقالي","#fd7e14"],["purple","بنفسجي","#7048e8"],["pink","وردي","#f06595"],["brown","بني","#8b5a2b"]];
 const balloon=(c,w)=>`<svg viewBox="0 0 100 140" style="width:100%;height:100%"><path d="M50 98 Q46 120 54 138" stroke="#7c4a1a" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="52" rx="38" ry="46" fill="${c||"#fff"}" stroke="#7c4a1a" stroke-width="3" ${c?"":'stroke-dasharray="6 5"'}/><path d="M44 97h12l-6-8z" fill="${c||"#ddd"}" stroke="#7c4a1a" stroke-width="2"/>${c?'<ellipse cx="36" cy="34" rx="8" ry="13" fill="#fff" opacity=".45"/>':""}</svg>`;
 /* ---------- activities ---------- */
-const N=(ar,en)=>({ar,en});
+const N=(ar,en)=>({ar,en});const ad=x=>String(x).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);/* Arabic digits in Arabic games */
 const ACTS=[];const act=o=>ACTS.push(o);
 /* ===== MATHS (souq) ===== */
 act({id:"ducks",sec:"math",name:"البط في البركة",sub:"Count the ducks",pv:"duck",rounds:()=>shuf([1,2,3,4,5]).map(n=>()=>{
  const top=`<div style="position:relative;width:520px;max-width:80%;aspect-ratio:2/1"><img src="${A("pondtop")}" style="width:100%;height:100%;object-fit:contain">${Array.from({length:n},(_,i)=>`<img src="${A("duck")}" style="position:absolute;width:15%;left:${18+((i*13)%60)}%;top:${10+(i%2)*28}%;animation:pop .4s var(--pop) ${i*.15}s both">`).join("")}</div>`;
- const o=shuf([1,2,3,4,5].filter(x=>x!==n)).slice(0,2);pickRound({q:"كم بطة في البركة؟",top,w:130,h:130,opts:[{tx:n,ok:1},...o.map(x=>({tx:x}))],praise:["","واحدة","ثنتين","ثلاث","أربع","خمس"][n]+" بطات!"})})});
+ const o=shuf([1,2,3,4,5].filter(x=>x!==n)).slice(0,2);pickRound({q:"كم بطة في البركة؟",top,w:130,h:130,opts:[{tx:ad(n),ok:1},...o.map(x=>({tx:ad(x)}))],praise:["","بطة وحدة!","بطتين!","ثلاث بطات!","أربع بطات!","خمس بطات!"][n]})})});
 act({id:"scoops",sec:"math",name:"الآيس كريم",sub:"Build the ice cream",pv:"icecream",rounds:()=>shuf([2,3,4,5,6]).slice(0,4).map(n=>()=>{
  const v=view(`<div class="q"></div><div class="big" style="gap:40px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:120px;font-weight:800;line-height:1;color:#d6336c" class="lt">${n}</div></div>
   <div id="cone" style="position:relative;width:220px;height:min(62vh,480px)"><img src="${A("cone")}" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120px"></div>
@@ -875,8 +877,10 @@ function hub(sec){scene("home_bg");sec=sec||store.get("sec","disc");store.set("s
 const BACKSEC={math:"math",mathen:"mathen",en:"en",ar:"ar",disc:"name",lsn:"deen"};const goBack=()=>{try{speechSynthesis.cancel()}catch(e){}location.href="world.html#c="+BACKSEC[(CUR&&CUR.sec)||"disc"]};
 $("#home").onclick=()=>{sTap();goBack()};
 document.querySelectorAll("#gender button").forEach(b=>{b.classList.toggle("on",b.dataset.g===G);b.onclick=()=>{sTap();G=b.dataset.g;store.set("g",G);document.querySelectorAll("#gender button").forEach(z=>z.classList.toggle("on",z===b));if(CUR)play(CUR)}});
-$("#go").onclick=()=>{tone(1,.01);try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}$("#start").remove();sWin();const h=location.hash.slice(1),a=ACTS.find(x=>x.id===h);if(a)play(a);else goBack()};
-addEventListener("hashchange",()=>{const a=ACTS.find(x=>x.id===location.hash.slice(1));if(a&&a!==CUR&&!$("#start"))play(a)});
+/* no "يلا!" start screen (user 2026-12-06): the game opens straight away; the child's first tap unlocks sound on iPad */
+addEventListener("pointerdown",()=>{try{tone(1,.01)}catch(e){}try{speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}},{once:true,capture:true});
+setTimeout(()=>{const h=location.hash.slice(1),a=ACTS.find(x=>x.id===h);if(a)play(a);else goBack()},0);
+addEventListener("hashchange",()=>{const a=ACTS.find(x=>x.id===location.hash.slice(1));if(a&&a!==CUR)play(a)});
 /* preload */
 ["f_clap","f_thumb","f_wow","f_think","f_point","f_talk1"].forEach(f=>{const i=new Image();i.src=A(f)});
 </script>

@@ -334,7 +334,7 @@ function openWord(i,el){const [w,v,emo]=W[i];popSnd();if(el)burstAt(el);
   document.getElementById("wSay").onclick=()=>play("w:"+w,v);
   practiceUI("w:"+w);
   wm.classList.add("show");setTimeout(()=>play("w:"+w,v),250);
-  markDone("w:"+w);talk(`${w}! ${praise[Math.floor(Math.random()*praise.length)]}`)}
+  markDone("w:"+w);talk(praise[Math.floor(Math.random()*praise.length)])/* praise alone: «أنا ممتاز!» read as a sentence (2026-12-06) */}
 
 /* surprise */
 let spinning=false;

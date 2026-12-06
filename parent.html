@@ -301,7 +301,7 @@ function editKid(p){
     chips("lv_"+app,LV[app].map((n,i)=>(app==="arabic"||app==="spell"||app==="writeEn"||app==="sounds"||app==="wt"||app==="quran"?"":"L"+(i+1)+" ")+n),(x,k)=>ed.levels[app].includes(k),
       (x,k)=>{const a=ed.levels[app];ed.levels[app]=a.includes(k)?(a.length>1?a.filter(v=>v!==k):a):[...a,k].sort((p,q)=>p-q)});
     row.querySelector("[data-all]").onclick=()=>{ed.levels[app]=LV[app].map((_,i)=>i);[...$("lv_"+app).children].forEach(b=>b.classList.add("on"))}});
-  chips("kNum",["١٠ / 10","٢٠ / 20"],(x,k)=>ed.numMax===(k?20:10),(x,k)=>ed.numMax=k?20:10);
+  chips("kNum",["١٠ / 10","١٠٠ / 100"],(x,k)=>k?ed.numMax!==10:ed.numMax===10,(x,k)=>ed.numMax=k?100:10);
   if(0)chips("kSight",["1","2","3","4","5","6","7","8","9"],(x,k)=>ed.sightGroups.includes(k),(x,k)=>{ed.sightGroups=ed.sightGroups.includes(k)?ed.sightGroups.filter(v=>v!==k):[...ed.sightGroups,k].sort((a,b)=>a-b)});
   $("kidSheet").classList.add("show")}
 $("addKid").onclick=()=>editKid(null);

@@ -117,7 +117,7 @@
         if(!o.plain)h+=`<img class="np-deco" src="${WD.deco[i%3]}" alt="" style="left:${W-x+(x>W/2?40:-40)}px;top:${y+20}px;--r:${[-6,5,-4][i%3]}deg">`;
         h+=`<button class="np-stop${isC?" cur":""}${lk?" lock":""}${k===sel?" sel":""}" data-k="${k}" style="left:${x}px;top:${y}px;background:${COL[k%6]}">
           ${dn?`<span class="bd" style="background:#2fbf71">${TICK}</span>`:lk?`<span class="bd" style="background:#8a8299">${LOCK}</span>`:""}
-          ${isC?`<span class="tag">${t("Go!","يلا!")}</span>`:""}<b>${o.stops[k].big||k+1}</b><small>${o.stops[k].label}</small></button>`}
+          ${isC?`<span class="tag" aria-label="${t("Start here","ابدا من هني")}">▶</span>`:""}<b>${o.stops[k].big||k+1}</b><small>${o.stops[k].label}</small></button>`}
       const px=xs(n),py=ys(n),wDone=o.stops.slice(a,b).every((_,i)=>o.isDone(a+i));
       h+=`<div class="np-prize${wDone?"":" lock"}" style="left:${px}px;top:${py}px">${o.plain?"":`<img src="${o.prize||"img/home2/nav_star.webp"}" alt="">`}${wDone?t("World done!","أحسنت!"):t("Reward","الجائزة")}</div>`;
       road.innerHTML=h;

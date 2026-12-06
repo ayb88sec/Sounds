@@ -346,10 +346,15 @@ var ARST=[];for(let a=0;a<LI.length;a+=4){const g=LI.slice(a,a+4);ARST.push({kin
 if(WON)ARST.push({kind:"w",big:"ك",label:"الكلمات البصرية",words:W.slice(0,5).map(x=>x[0]),keys:W.map(x=>"w:"+x[0])});
 document.querySelector(".progress").style.display="none";document.getElementById("count").style.display="none";
 var PATH=ARST.length?NajmaPath({ar:true,mount:document.querySelector("main .bar"),stops:ARST,prize:"img/home2/ap_arabic.webp",isDone:i=>ARST[i].keys.every(x=>done[x]),
-  onStart:i=>{const s=ARST[i];popSnd();if(s.kind==="w"){wgrid.closest("section").scrollIntoView({behavior:"smooth",block:"start"});talk("يلا نقرأ الكلمات!");return}
+  onStart:i=>{const s=ARST[i];popSnd();showGroup(i);if(s.kind==="w"){talk("يلا نقرأ الكلمات!");return}
     const li=s.idx.find(x=>!done[L[x][0]])??s.idx[0],tile=grid.querySelector(`.tile[data-k="${L[li][0]}"]`);
     grid.querySelectorAll(".tile").forEach(t=>t.style.outline="");s.idx.forEach(x=>{const t=grid.querySelector(`.tile[data-k="${L[x][0]}"]`);if(t)t.style.outline="6px solid #ffe066"});
-    if(tile)tile.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>openLetter(li,tile),450)}}):null;
+    setTimeout(()=>openLetter(li,tile),450)}}):null;
+/* one group at a time under the map, so the screen never scrolls (user 2026-12-06): the map picks the group, the child sees only its letters or the words */
+function showGroup(i){const s=ARST[i];if(!s)return;const set=new Set(s.kind==="l"?s.idx.map(x=>L[x][0]):[]);
+  grid.querySelectorAll(".tile").forEach(t=>t.style.display=set.has(t.dataset.k)?"":"none");
+  const gs=grid.closest("section"),ws=wgrid&&wgrid.closest("section");if(gs)gs.style.display=s.kind==="l"?"":"none";if(ws)ws.style.display=s.kind==="w"?"":"none"}
+if(ARST.length){let first=ARST.findIndex(s=>!s.keys.every(x=>done[x]));showGroup(first<0?0:first)}
 document.getElementById("mixW").onclick=()=>{popSnd();NajmaMix(wgrid);talk("خلطناها! هل تقدر تقرأها؟ 👀")};
 function update(){const n=LI.filter(i=>done[L[i][0]]).length+(WON?W.filter(([w])=>done["w:"+w]).length:0),pct=n/TOTAL*100;
   document.getElementById("fill").style.width=pct+"%";
@@ -402,7 +407,7 @@ function openWord(i,el){const [w,v,emo]=W[i];popSnd();if(el)burstAt(el);
   document.getElementById("wSay").onclick=()=>play("w:"+w,v);
   practiceUI("w:"+w);
   wm.classList.add("show");setTimeout(()=>play("w:"+w,v),250);
-  markDone("w:"+w);talk(`${w}! ${praise[Math.floor(Math.random()*praise.length)]}`)}
+  markDone("w:"+w);talk(praise[Math.floor(Math.random()*praise.length)])/* praise alone: «أنا ممتاز!» read as a sentence (2026-12-06) */}
 
 /* surprise */
 let spinning=false;
@@ -420,7 +425,7 @@ document.getElementById("surprise").addEventListener("click",()=>{
 const gm=document.getElementById("gameModal");let curLetter=0,gAns,gPrev,gLock=false,RD=null;
 const GOOD=((window.NAJMA&&NAJMA.me)||{}).gender==="m"?"أحسنت":"أحسنتِ";
 function newRound(){
-  gLock=false;RD.question();const isW=WON&&(!LI.length||Math.random()<.35);
+  gLock=false;RD.question();const isW=/[?&]w=1/.test(location.search)?true:(LI.length?false:WON);/* letters page: letters only; words page: words only (user 2026-12-06) */
   const items=isW?W.map(([w,v])=>({t:w,key:"w:"+w,say:v,d:"w:"+w})):LI.map(i=>L[i]).map(x=>({t:x[0],key:x[0]+"|n",say:x[5],d:x[0],nm:x[5]}));
   let idx=[...Array(items.length).keys()].sort(()=>Math.random()-.5);if(items[idx[0]].key===gPrev)idx.push(idx.shift());
   idx=idx.slice(0,3);gAns=items[idx[0]];gPrev=gAns.key;let rb;
@@ -481,6 +486,158 @@ window.NAJMA_PROGRESS=()=>({done:0,total:TOTAL});
 window.NAJMA_RESET=()=>localStorage.removeItem("arDone");
 </script>
 <script src="extras.js?v=10"></script>
-<script src="frame.js"></script><script>NajmaFrame({say:"#say",tools:[{el:"#surprise",icon:"mix"},{el:"#game",icon:"listen"},{el:"#mixW",icon:"cards"},{el:"#mute",icon:"sound"},{el:".nx-reset",icon:"again"}]});</script>
+<script src="frame.js"></script><script>NajmaFrame({say:"#say",tools:[]});</script>
+<style>
+/* ===== حروفي v3: the approved mockup (user 2026-12-06 "ok do that change", card flips instead of scrolling) ===== */
+html.h3 main{container-type:size}
+html.h3 main .mascotWrap,html.h3 main .progress,html.h3 main .count,html.h3 main>.bar,html.h3 main .np,html.h3 main section h2,html.h3 main footer,html.h3 main .nx-reset,html.h3 #mixW{display:none!important}
+html.h3 main section{margin:0!important;padding:0!important}
+html.h3 #h3stage{position:absolute;inset:calc(min(96px,15cqh) + env(safe-area-inset-top)) 2cqw calc(min(9cqw,13cqh) + 3cqh) 2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2cqh;touch-action:pan-y}
+html.h3 #grid,html.h3 #wgrid{display:grid!important;grid-template-columns:repeat(7,auto);gap:min(2cqw,3cqh);justify-content:center;margin:0!important;padding:0!important}
+html.h3 #wgrid{grid-template-columns:repeat(5,auto)}
+html.h3 #grid .tile,html.h3 #wgrid .tile{position:relative;width:min(10.6cqw,13.6cqh);height:min(10.6cqw,13.6cqh);margin:0!important;border:0!important;border-radius:min(3cqw,4.5cqh)!important;
+  background:linear-gradient(#fffdf7,#f6e7c8)!important;color:#13275a!important;box-shadow:0 min(.9cqw,1.3cqh) 0 #d9b77b,0 min(1.6cqw,2.4cqh) min(2.4cqw,3.4cqh) rgba(110,70,15,.25)!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;animation:none!important;transition:transform .12s}
+html.h3 #wgrid{grid-template-columns:repeat(5,auto)!important}html.h3 #wgrid .tile{width:min(15cqw,24cqh);height:min(15cqw,24cqh)}
+html.h3 #grid .tile[hidden],html.h3 #wgrid .tile[hidden]{display:none!important}
+html.h3 #grid .tile b{font-size:min(5.8cqw,7.6cqh);line-height:1;color:#13275a!important;text-shadow:none!important}
+html.h3 #wgrid .tile b{font-size:min(5.4cqw,9cqh);line-height:1.1;color:#13275a!important}
+html.h3 #grid .tile small{font-size:min(1.4cqw,1.9cqh);color:#13275a!important;opacity:.65;margin-top:.4cqh}
+html.h3 .tile.done::after{content:"";position:absolute;top:-.8cqh;left:-.8cqh;width:min(2.8cqw,4cqh);height:min(2.8cqw,4cqh);border-radius:50%;border:3px solid #fff;
+  background:#2fbf71 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/62% no-repeat}
+html.h3 .tile.h3next{outline:min(.8cqw,1.2cqh) solid #ffc83d;box-shadow:0 min(.9cqw,1.3cqh) 0 #d9b77b,0 0 min(3cqw,4cqh) min(1cqw,1.5cqh) rgba(255,200,61,.75)!important;animation:h3bob 1.6s ease-in-out infinite!important}
+html.h3 .tile.h3next::before{content:"";position:absolute;bottom:max(-1.3cqw,-1.8cqh);left:50%;transform:translateX(-50%);width:min(3cqw,4.2cqh);height:min(3cqw,4.2cqh);border-radius:50%;border:3px solid #fff;
+  background:#12a594 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 4L4 12l13 8z' fill='white'/%3E%3C/svg%3E") center/50% no-repeat}
+@keyframes h3bob{50%{transform:translateY(-4px)}}
+html.h3 #h3pages{display:flex;flex:none;gap:8px;background:rgba(255,250,240,.85);padding:5px;border-radius:999px;box-shadow:0 4px 0 #e0bf86}
+html.h3 .h3tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 clamp(16px,2.4vw,30px);height:clamp(42px,6.4vh,58px);border-radius:999px;font:800 clamp(18px,2.6vh,26px)/1 "Baloo Bhaijaan 2",system-ui;color:#13275a}
+html.h3 .h3tab span{font-size:.72em;opacity:.7}
+html.h3 .h3tab.on{background:linear-gradient(#2cc2ae,#0b7f73);color:#fff;box-shadow:0 4px 0 #075d58}
+html.h3 .h3tab.on span{opacity:.9}
+
+html.h3 #h3pages button{all:unset;cursor:pointer;width:min(5.6cqw,8.4cqh);height:min(5.6cqw,8.4cqh);border-radius:50%;display:grid;place-items:center;background:linear-gradient(#fffdf6,#fbe6c0);box-shadow:0 4px 0 #e0bf86}
+html.h3 #h3pages button[disabled]{opacity:.3}
+html.h3 #h3pages button svg{width:50%}
+html.h3 #h3pages i{display:block;width:min(1.6cqw,2.4cqh);height:min(1.6cqw,2.4cqh);border-radius:99px;background:rgba(19,39,90,.28)}
+html.h3 #h3pages i.on{width:min(4.4cqw,6.6cqh);background:#12a594}
+html.h3 #h3bar{position:absolute;left:2cqw;right:2cqw;bottom:2cqh;display:flex;gap:1.6cqw;align-items:center;justify-content:center}
+html.h3 .h3btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:1cqw;height:min(9cqw,13cqh);padding:0 2.8cqw;border-radius:999px;
+  background:linear-gradient(#fffdf6,#fbe6c0);border:3px solid #fff;box-shadow:0 5px 0 #e0bf86;font:800 min(3cqw,4.6cqh)/1 "Baloo Bhaijaan 2",system-ui,sans-serif;color:#13275a;white-space:nowrap}
+html.h3 .h3btn:active{transform:translateY(3px);box-shadow:0 2px 0 #e0bf86}
+html.h3 .h3btn img{width:min(5.4cqw,8cqh);height:min(5.4cqw,8cqh);object-fit:contain}
+html.h3 .h3btn.pri{background:linear-gradient(#2cc2ae,#0b7f73);color:#fff;border-color:#bff2ea;box-shadow:0 5px 0 #075d58}
+html.h3 .h3btn.pri svg{width:min(4cqw,6cqh)}
+html.h3 #h3prog{flex:1;max-width:44cqw;display:flex;align-items:center;gap:1cqw;height:min(9cqw,13cqh);padding:0 1.8cqw;border-radius:999px;background:linear-gradient(#fffdf6,#fbe6c0);border:3px solid #fff;box-shadow:0 5px 0 #e0bf86;font:800 min(2.6cqw,4cqh)/1 "Baloo Bhaijaan 2",system-ui;color:#13275a;white-space:nowrap}
+html.h3 #h3prog img{width:min(4cqw,6cqh)}
+html.h3 #h3prog .tr{flex:1;height:min(2.4cqw,3.6cqh);border-radius:99px;background:#eadcbf;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.12)}
+html.h3 #h3prog .tr div{height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb703,#ffe27a);margin-inline-start:0}
+html.h3 .tile.h3hear{transform:scale(1.08);outline:min(.8cqw,1.2cqh) solid #12a594}
+/* the letter card, as in the approved mockup: big letter, picture word, one row of sound buttons, اكتب + التالي; nothing scrolls, nothing flips (user 2026-12-06) */
+html.h3 #letterModal .card{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto;grid-template-areas:"big word" "name word" "chips chips" "row row";
+  align-items:center;justify-items:center;column-gap:3vw;row-gap:1.6vh;width:min(900px,90vw);max-height:90vh;padding:3.4vh 4vw 3vh;border-radius:34px;background:linear-gradient(#fffaf0,#f9e8c8);border:5px solid #fff;
+  box-shadow:0 10px 0 #d9b77b,0 22px 40px rgba(0,0,0,.3);animation:h3pop .35s cubic-bezier(.34,1.56,.64,1)}
+html.h3 #letterModal .lcA,html.h3 #letterModal .lcB{display:contents!important}
+html.h3 #letterModal .lcA>.bar,html.h3 #letterModal .lbl,html.h3 #letterModal .forms,html.h3 #letterModal .practice{display:none!important}
+html.h3 #letterModal .x{position:absolute;z-index:5;top:-14px;left:-14px;width:54px;height:54px;border-radius:50%;border:4px solid #fff;background:linear-gradient(#fffdf6,#fbe6c0);box-shadow:0 5px 0 #e0bf86;font-size:22px;color:#13275a}
+html.h3 #letterModal .big{grid-area:big;align-self:end;font-size:min(24vh,14vw)!important;width:auto!important;height:auto!important;min-width:min(32vh,19vw);padding:0 3vw;border-radius:28px;color:#fff;line-height:1.15}
+html.h3 #letterModal .name{grid-area:name;font-size:min(4.4vh,2.8vw)}
+html.h3 #letterModal .word{grid-area:word;display:flex!important;flex-direction:column;align-items:center;gap:1vh;background:none!important;box-shadow:none!important;padding:0!important}
+html.h3 #letterModal .word .w{font-size:min(7vh,4.4vw);font-weight:800;color:#13275a}
+html.h3 #letterModal .word .emo{font-size:min(20vh,12vw)!important;line-height:1}
+html.h3 #letterModal .harakat{grid-area:chips;display:flex!important;flex-direction:row;gap:1.2vw;justify-content:center;margin:0!important}
+html.h3 #letterModal .harakat .hcol{display:contents}
+html.h3 #letterModal .harakat button{font-size:min(5.4vh,3.4vw)!important;min-width:min(12vh,8vw);height:min(9vh,6vw);border:0;border-radius:18px;background:linear-gradient(#fffdf7,#f3e2c0)!important;color:#13275a!important;box-shadow:0 5px 0 #d9b77b!important;font-weight:800}
+html.h3 #letterModal .harakat .long{background:linear-gradient(#e8f7ff,#cfeaff)!important;box-shadow:0 5px 0 #8fbfe0!important}
+html.h3 #letterModal .h3row{grid-area:row}
+html.h3 .h3row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+html.h3 .h3row .h3btn{height:min(8.4vh,9cqw);font-size:min(3.2vh,2.2vw)}
+/* reward after a page of letters */
+#h3win{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(40,25,5,.45);font-family:"Baloo Bhaijaan 2",system-ui,sans-serif}
+#h3win.on{display:flex}
+#h3win .w{position:relative;width:min(640px,88vw);padding:12vh 26px 26px;border-radius:34px;background:linear-gradient(#fffaf0,#f9e4bd);border:6px solid #fff;box-shadow:0 12px 0 #d9b77b,0 30px 50px rgba(0,0,0,.35);text-align:center;color:#13275a;animation:h3pop .45s cubic-bezier(.34,1.56,.64,1)}
+#h3win .w img.f{position:absolute;top:-11vh;left:50%;transform:translateX(-50%);height:21vh}
+#h3win h2{margin:0;font-size:min(7vh,6vw);line-height:1.1}
+#h3win p{margin:.6vh 0 1.6vh;font-size:min(3.2vh,2.6vw);font-weight:800;opacity:.8}
+#h3win .lr{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:2vh}
+#h3win .lr span{width:min(9vh,7vw);height:min(9vh,7vw);border-radius:16px;display:grid;place-items:center;font-size:min(6vh,4.4vw);font-weight:800;color:#fff}
+#h3win .st{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 auto 2.2vh;padding:6px 20px;border-radius:999px;background:#fff4d2;width:max-content;max-width:100%;font-weight:800;font-size:min(3vh,2.4vw)}
+#h3win .st img{width:min(9vh,7vw)}
+#h3win .h3row .h3btn{height:min(9vh,9cqw)}
+@keyframes h3pop{from{transform:scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){html.h3 .tile.h3next{animation:none!important}#h3win .w{animation:none}html.h3 #letterModal .lcA,html.h3 #letterModal .lcB{transition:none}}
+</style>
+<script>
+(function(){
+  const D=document,R=D.documentElement;R.classList.add("h3");
+  const G=((window.NAJMA&&NAJMA.me)||{}).gender==="m",AD=x=>String(x).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
+  /* all the letters on one board (user 2026-12-06: "add all letters"); the reward comes after each row of 7 */
+  const PER=7,PAGES=[],ROWS7=[];if(LI.length)PAGES.push({kind:"l",idx:LI.slice(),big:L[LI[0]][0],label:"الحروف",words:LI.map(i=>L[i][0]),keys:LI.map(i=>L[i][0])});
+  for(let a=0;a<LI.length;a+=PER){const idx=LI.slice(a,a+PER);ROWS7.push({kind:"l",idx,words:idx.map(i=>L[i][0]),keys:idx.map(i=>L[i][0])})}
+  if(WON)PAGES.push({kind:"w",big:"ك",label:"الكلمات",words:W.map(x=>x[0]),keys:W.map(x=>"w:"+x[0])});
+  /* the old 4-letter map is replaced by pages of 8 (its finished-group moment becomes the page reward below) */
+  /* حروفي and the words are separate (user 2026-12-06: "make horofy and words alone dont combine") */
+  const WMODE=/[?&]w=1/.test(location.search);{const keep=PAGES.filter(p=>p.kind===(WMODE?"w":"l"));PAGES.length=0;keep.forEach(p=>PAGES.push(p))}
+  if(WMODE){const h=D.querySelector("main h1");if(h)h.textContent="الكلمات البصرية";D.title="الكلمات البصرية"}
+  ARST=PAGES;window.ARST=PAGES;
+  /* the old map is gone: stop it refreshing (it crashed with the new pages) */
+  try{const np=D.querySelector("main .np");if(np)np.remove()}catch(e){}PATH=null;window.PATH=null;
+  const main=D.querySelector("main"),stage=D.createElement("div");stage.id="h3stage";
+  const gs=grid.closest("section"),ws=wgrid.closest("section");stage.append(gs,ws);
+  const nav=D.createElement("div");nav.id="h3pages";stage.prepend(nav);main.appendChild(stage);
+  const bar=D.createElement("div");bar.id="h3bar";
+  bar.innerHTML=`<button class="h3btn" id="h3hear"><img src="img/approved/v4/ic-listen.webp" alt="">استمع</button><button class="h3btn" id="h3game"><img src="img/approved/learning-writing.webp" alt="">تدرّب</button><div id="h3prog"><img src="img/approved/reward-star.webp" alt=""><div class="tr"><div></div></div><span></span></div>`;
+  main.appendChild(bar);
+  const ARR=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#13275a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  let pg=Math.max(0,PAGES.findIndex(p=>!p.keys.every(k=>done[k])));if(!PAGES.length)return;
+  const tiles=()=>PAGES[pg].kind==="l"?PAGES[pg].idx.map(i=>grid.querySelector(`.tile[data-i="${i}"]`)).filter(Boolean):[...wgrid.querySelectorAll(".tile")];
+  function render(){const P=PAGES[pg];gs.style.display=P.kind==="l"?"":"none";ws.style.display=P.kind==="w"?"":"none";
+    if(P.kind==="l"){const set=new Set(P.idx.map(String));grid.querySelectorAll(".tile").forEach(t=>t.hidden=!set.has(t.dataset.i))}
+    D.querySelectorAll(".tile.h3next").forEach(t=>t.classList.remove("h3next"));
+    const nx=tiles().find(t=>!done[t.dataset.k]);if(nx)nx.classList.add("h3next");
+    /* two big labelled tabs, always visible, so the words are never missed (user 2026-12-06) */
+    nav.innerHTML=PAGES.length<2?"":PAGES.map((p,i)=>{const d=p.keys.filter(k=>done[k]).length;return `<button class="h3tab${i===pg?" on":""}" data-p="${i}"><b>${p.kind==="w"?"الكلمات":"الحروف"}</b><span>${AD(d)}/${AD(p.keys.length)}</span></button>`}).join("");
+    nav.querySelectorAll(".h3tab").forEach(b=>b.onclick=()=>go(+b.dataset.p));
+    const all=PAGES.flatMap(p=>p.keys),n=all.filter(k=>done[k]).length;
+    bar.querySelector(".tr div").style.width=(n/all.length*100)+"%";bar.querySelector("#h3prog span").textContent=`${AD(n)} من ${AD(all.length)}`}
+  function go(i){if(i<0||i>=PAGES.length)return;pg=i;popSnd();render();hello()}
+  function hello(){const nx=tiles().find(t=>!done[t.dataset.k]);if(!nx){talk(G?"عفيه عليك! خلّصت هالصفحة":"عفيه عليج! خلّصتي هالصفحة");return}
+    if(PAGES[pg].kind==="w"){talk("يلا نقرا الكلمات!");return}const i=+nx.dataset.i;talk(`نكمّل؟ حرف ${L[i][1]} ينتظر${G?"ك":"ج"}!`)}
+  /* swipe between pages: in Arabic the next page comes from the left */
+  let sx=null;stage.addEventListener("pointerdown",e=>{sx=e.clientX});stage.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>70)go(pg+(dx>0?1:-1))});
+  /* استمع: hear every letter (or word) on this page, one after another, in your recorded voice */
+  let hearT=[];D.getElementById("h3hear").onclick=()=>{hearT.forEach(clearTimeout);hearT=[];popSnd();
+    tiles().forEach((t,n)=>hearT.push(setTimeout(()=>{D.querySelectorAll(".h3hear").forEach(x=>x.classList.remove("h3hear"));t.classList.add("h3hear");
+      if(PAGES[pg].kind==="l"){const i=+t.dataset.i;play(L[i][0]+"|n",L[i][5])}else{const i=+t.dataset.w;play("w:"+W[i][0],W[i][1]||W[i][0])}
+      setTimeout(()=>t.classList.remove("h3hear"),1100)},400+n*1500)))};
+  D.getElementById("h3game").onclick=()=>{popSnd();startGame()};
+  /* letter card: front and back, flip instead of scrolling, and one big التالي */
+  const card=lm.querySelector(".card"),A=card.querySelector(".lcA"),B=card.querySelector(".lcB");
+  const rowA=D.createElement("div");rowA.className="h3row";rowA.innerHTML=`<button class="h3btn" id="h3write"><img src="img/approved/learning-writing.webp" alt="">${G?"اكتب":"اكتبي"}</button><button class="h3btn pri" data-next>التالي ${ARR("M15 5l-7 7 7 7").replace('stroke="#13275a"','stroke="#fff"')}</button>`;A.appendChild(rowA);
+  
+  D.getElementById("h3write").onclick=e=>{e.stopPropagation();D.getElementById("lWrite").click()};
+  card.querySelectorAll("[data-next]").forEach(b=>b.onclick=e=>{e.stopPropagation();const L8=tiles(),k=L8.findIndex(t=>+t.dataset.i===curLetter),nt=L8[k+1];
+    const row=ROWS7.find(r=>r.idx.includes(curLetter));if(row&&row.keys.every(k=>done[k])){lm.classList.remove("show");render();winIfDone();return}
+    if(nt){openLetter(+nt.dataset.i,nt)}else{lm.classList.remove("show");render();winIfDone()}});
+  const _ol=openLetter;openLetter=function(i,el){_ol(i,el);orderChips();talk(`${L[i][0]} مثل ${L[i][6]}`)};
+  /* one row: بَ بِ بُ (short) then بَا بِي بُو (long), right to left */
+  function orderChips(){const h=D.getElementById("lHar");if(!h)return;const sh=[],lo=[];h.querySelectorAll(".hcol").forEach(c=>{const [a,b]=c.querySelectorAll("button");if(a)sh.push(a);if(b)lo.push(b)});
+    h.innerHTML="";const box=D.createElement("div");box.className="hcol";sh.concat(lo).forEach(x=>box.appendChild(x));h.appendChild(box)}
+  /* reward after a page: what she learned, a sticker, then next page or the village */
+  const win=D.createElement("div");win.id="h3win";D.body.appendChild(win);
+  const COLS=["#2f74d6","#1f9163","#d0611a","#7a55c7","#c13a30","#a26c14"],STKS=["camel","falcon","oryx","fox","gazelle","hoopoe","turtle","dolphin"];
+  function winIfDone(){let gi=-1,P=null;if(PAGES[pg].kind==="w"){P=PAGES[pg];gi="w"}else{gi=ROWS7.findIndex(r=>r.idx.includes(curLetter));P=ROWS7[gi]}if(!P||!P.keys.every(k=>done[k]))return;let seen={};try{seen=JSON.parse(localStorage.getItem("arRowWin")||"{}")}catch(e){}if(seen[gi])return;seen[gi]=1;try{localStorage.setItem("arRowWin",JSON.stringify(seen))}catch(e){}showWin(P,gi)}
+  function showWin(P,gi){fanfare();try{rain()}catch(e){}
+    win.innerHTML=`<div class="w"><img class="f" src="img/uae/saqoor_cheer.webp" alt=""><h2>${G?"عفيه عليك!":"عفيه عليج!"}</h2><p>${P.kind==="w"?(G?"قريت كل الكلمات!":"قريتي كل الكلمات!"):(G?`تعلّمت ${AD(P.words.length)} حروف جديدة`:`تعلّمتي ${AD(P.words.length)} حروف جديدة`)}</p>
+      <div class="lr">${P.words.slice(0,10).map((w,i)=>`<span style="background:${COLS[i%6]};${P.kind==="w"?"width:auto;padding:0 14px;font-size:min(3.6vh,2.8vw)":""}">${w}</span>`).join("")}</div>
+      <div class="st"><img src="img/v2/k_${STKS[(gi==="w"?7:gi)%STKS.length]}.webp" alt="">${G?"النجوم تفتح لك ملصقات جديدة!":"النجوم تفتح لج ملصقات جديدة!"}</div>
+      <div class="h3row">${PAGES.some(p=>!p.keys.every(k=>done[k]))?`<button class="h3btn pri" id="h3w1">${G?"كمّل":"كمّلي"} ${ARR("M15 5l-7 7 7 7").replace('stroke="#13275a"','stroke="#fff"')}</button>`:""}<a class="h3btn" id="h3w2" href="world.html"><img src="img/home2/nav_home.webp" alt="">القرية</a></div></div>`;
+    win.classList.add("on");const n1=D.getElementById("h3w1");if(n1)n1.onclick=()=>{win.classList.remove("on");render();hello()};win.onclick=e=>{if(e.target===win)win.classList.remove("on")}}
+  /* the old group moment is replaced by the page reward */
+  window.NajmaLevelUp=function(){};
+  const _md=markDone;markDone=function(ch){_md(ch);render()};
+  lm.addEventListener("click",e=>{if(e.target===lm||e.target.hasAttribute("data-close"))setTimeout(()=>{render();winIfDone()},60)});
+  render();hello();
+})();
+</script>
 </body>
 </html>

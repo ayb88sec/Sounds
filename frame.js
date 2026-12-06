@@ -16,7 +16,7 @@
       A.innerHTML=`<div id="nfSay"></div><div id="nfTools"></div><img id="nfFal" src="img/approved/mascot-falcon.webp" alt="">`;D.body.appendChild(A);
       const say=(o.say&&D.querySelector(o.say))||D.querySelector('main .sub, main > p');if(say){D.getElementById("nfSay").appendChild(say)}else D.getElementById("nfSay").remove();
       const T=D.getElementById("nfTools");
-      const list=[];(o.tools||[]).forEach(t=>{const els=typeof t.el==="string"?(t.all?[...D.querySelectorAll(t.el)]:[D.querySelector(t.el)]):[t.el];els.forEach((el,i)=>{if(el)list.push([Object.assign({},t,{icon:(t.icons&&t.icons[i])||t.icon,label:(t.labels&&t.labels[i])||t.label}),el])})});
+      const list=[];(o.tools||[]).forEach(t=>{const els=typeof t.el==="string"?(t.all?[...D.querySelectorAll(t.el)]:[D.querySelector(t.el)]):[t.el];els.forEach((el,i)=>{if(el&&el.id!=="reset")/* a child must never wipe her stars with one tap (2026-12-06): reset is the grown-up button under the lesson */list.push([Object.assign({},t,{icon:(t.icons&&t.icons[i])||t.icon,label:(t.labels&&t.labels[i])||t.label}),el])})});
       list.forEach(([t,el])=>{
         const lab=(el.textContent||"").replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu,"").trim();
         el.classList.add("nfBtn");el.setAttribute("aria-label",t.label||lab);el.title=t.label||lab;if(t.tab)el.addEventListener("click",()=>{T.querySelectorAll(".nfBtn").forEach(x=>x.classList.toggle("on",x===el))});/* approved round buttons (ChatGPT bladi-visuals, approved by the user 2026-11-19: the old "listen" headphones were not liked); test/write keep their drawn icons */
@@ -75,8 +75,12 @@ html.nfOn main h2,html.nfOn main section>h3{display:table;margin-inline:auto!imp
 html.nfOn main,html[dir=rtl].nfOn main{inset:0 0 0 min(22vw,250px)!important}
 #nf,html[dir=rtl] #nf{width:min(22vw,250px)!important;padding-left:10px!important;padding-right:10px!important}
 #nfTools{gap:8px 10px!important}
-#nfTools .nfBtn svg{width:clamp(44px,4.4vw,54px)!important;height:clamp(44px,4.4vw,54px)!important;padding:12px!important}
-#nfSay>*{font-size:clamp(14px,1.5vw,17px)!important;padding:8px 10px!important}
+/* kids-app-design 2026-12-06: the falcon's words big enough for a child (18px+), tools at least 54px */
+#nfTools .nfBtn svg{width:clamp(54px,5vw,62px)!important;height:clamp(54px,5vw,62px)!important;padding:14px!important}
+#nfTools .nfBtn img.nfImg{width:clamp(54px,5vw,62px)!important;height:clamp(54px,5vw,62px)!important}
+#nfSay>*{font-size:clamp(18px,1.8vw,22px)!important;line-height:1.45!important;padding:10px 12px!important}
+@media (max-height:540px){#nfSay>*{font-size:16px!important;padding:6px 8px!important}#nfTools .nfBtn svg,#nfTools .nfBtn img.nfImg{width:46px!important;height:46px!important;padding:10px!important}}
+@media (prefers-reduced-motion:reduce){#nfFal.hop{animation:none}}
 #nfFal{width:min(20vw,220px)!important;max-height:44vh!important}
 `;(document.head||document.documentElement).appendChild(st);
 })();

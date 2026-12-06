@@ -30,10 +30,17 @@
     /* iPhone/iPad: a Home Screen app has its own storage and only keeps the address it was saved from,
        so the link stays in the address until the app is opened from the Home Screen */
     if(STANDALONE)history.replaceState(null,"",location.pathname)}
-  /* the child's details stay in the address on the home page and the world page, so Add to Home Screen saves this child's app */
-  if(!STANDALONE&&/(home|world)\.html$/.test(location.pathname)&&G.call(localStorage,"najma:lock")){
+  /* Add to Home Screen saves this child's app, but the address stays clean (user 2026-12-06: "when it saves i dont want the link to show"):
+     the child's details go into the app's manifest (its start address), never into the address bar */
+  if(/(home|world)\.html$/.test(location.pathname)&&G.call(localStorage,"najma:lock")){
     const q=new URLSearchParams();const d=G.call(localStorage,"najma:dev");if(d)q.set("dev",d);q.set("key",G.call(localStorage,"najma:key")||"");q.set("kid",G.call(localStorage,"najma:lock"));
-    history.replaceState(null,"",location.pathname+"?"+q.toString()+location.hash)}
+    try{const U=x=>new URL(x,location.href).href,man={name:"نجمة Najma",short_name:"نجمة",start_url:U(location.pathname.split("/").pop())+"?"+q.toString(),scope:U("./"),display:"standalone",
+        background_color:"#efcb84",theme_color:"#2f9cfc",icons:[{src:U("icon-n.png"),sizes:"512x512",type:"image/png"},{src:U("icon2-180.png"),sizes:"180x180",type:"image/png"}]};
+      document.querySelectorAll('link[rel="manifest"]').forEach(l=>l.remove());const l=document.createElement("link");l.rel="manifest";
+      l.href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify(man));document.head.appendChild(l)}catch(e){}}
+  /* never leave the family code or device id showing in the address */
+  if(location.search&&/[?&](key|dev|kid)=/.test(location.search)){const k=new URLSearchParams(location.search);["key","dev","kid"].forEach(x=>k.delete(x));
+    const r=k.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash)}
   /* a child's iPad is locked to that child: no switching, no seeing siblings */
   const LOCK=G.call(localStorage,"najma:lock");if(LOCK)SET.call(localStorage,"najma:cur",LOCK);
   let profiles=[];try{profiles=JSON.parse(G.call(localStorage,"najma:profiles")||"[]")}catch(e){}
@@ -97,7 +104,7 @@
   window.NAJMA_AV=v=>/^img:k\d$/.test(v||"")?`<img src="img/kids/${v.slice(4)}.webp" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">`:(v||"⭐");
   /* new look (test only): switched on by the test home page, never on the kids' iPads until published */
   try{if(!document.documentElement.hasAttribute("data-v2")&&!/(home\d*|world|parent|families|guide)\.html$/.test(location.pathname)&&location.pathname.split("/").pop()!==""){
-    const l=document.createElement("link");l.rel="stylesheet";l.href="theme2.css?v=37";document.head.appendChild(l);const wst=window.scrollTo.bind(window);window.scrollTo=function(){try{const m=document.querySelector("main");if(m&&getComputedStyle(m).position==="fixed"){m.scrollTo.apply(m,arguments);return}}catch(e){}return wst.apply(null,arguments)};
+    const l=document.createElement("link");l.rel="stylesheet";l.href="theme2.css?v=38";document.head.appendChild(l);const wst=window.scrollTo.bind(window);window.scrollTo=function(){try{const m=document.querySelector("main");if(m&&getComputedStyle(m).position==="fixed"){m.scrollTo.apply(m,arguments);return}}catch(e){}return wst.apply(null,arguments)};
     document.addEventListener("DOMContentLoaded",()=>{let V2=null;try{if(!/old=1/.test(location.search)&&!/old=1/.test(document.referrer))V2="world.html"+(sessionStorage.getItem("najma:v2c")?"#c="+sessionStorage.getItem("najma:v2c"):"")}catch(e){}const H=V2||"home.html";if(V2){document.documentElement.classList.add("v2");try{document.documentElement.dataset.place=sessionStorage.getItem("najma:v2c")||""}catch(e){}
         /* each lesson sits in its subject's approved scene (production-assets/page-assets.json); anything unlisted uses the plain lesson plate */
         {const PG={arabic:"arabic-fort",arabic2:"arabic-fort",spell:"arabic-fort","numbers-ar":"maths-souq","numbers-en":"maths-souq",index:"english-library",sounds2:"english-library",words:"english-library",cvc:"english-library",sentences:"english-library",sight:"english-library",writing:"english-library",math:"maths-souq",colors:"maths-souq",shapes:"maths-souq",days:"maths-souq",months:"maths-souq",clock:"maths-souq",islam:"islam-mosque",iman:"islam-mosque",quran:"islam-mosque",duas:"islam-mosque",exam:"islam-mosque",thanks:"islam-mosque",uae:"uae-harbour",name:"name-majlis"};
@@ -280,5 +287,7 @@ window.NAJMA.aiSay=function(text,lang,rate){const id=++aiRun;if(aiA){aiA.onended
     else navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 })();
 
+/* no scroll bars anywhere on the child's screens (user 2026-12-06: "a scrolling bar still shows its wrong") */
+(function(){try{if(/parent\.html$/.test(location.pathname))return;const st=document.createElement("style");st.textContent="html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}})();
 /* Emirati wording for the child (emirati.js, user 2026-12-06) */
-(function(){try{if(/(parent|guide|families|exam|home\d?|story-[a-z]+)\.html$/.test(location.pathname))return;var s=document.createElement("script");s.src="emirati.js?v=3";(document.head||document.documentElement).appendChild(s)}catch(e){}})();
+(function(){try{if(/(parent|guide|families|exam|home\d?|story-[a-z]+)\.html$/.test(location.pathname))return;var s=document.createElement("script");s.src="emirati.js?v=4";(document.head||document.documentElement).appendChild(s)}catch(e){}})();

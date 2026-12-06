@@ -300,3 +300,12 @@ html.v2 .np-stop:not(.cur){box-shadow:0 6px 0 #d8b06a,0 12px 18px rgba(110,62,15
 html.v2 .np-stop{border:4px solid #fffdf6!important}
 html.v2 .np-stop small{font-weight:800!important;opacity:.85}
 html.v2 .np-stop .bd{box-shadow:0 3px 0 rgba(0,0,0,.15)}
+
+/* ===== kids-app-design pass (2026-12-06) ===== */
+/* back arrow points the way "back" goes: right on Arabic pages, left on English pages; big enough for a child's finger */
+html.v2 .n2back{width:56px!important;height:56px!important}
+html.v2[dir=rtl] .n2back::after{transform:none!important}
+html.v2:not([dir=rtl]) .n2back::after{transform:scaleX(-1)!important}
+/* every button gives a small press, so a child sees what she tapped */
+html.v2 button:active,html.v2 .tile:active,html.v2 a.glesson:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){html.v2 *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
