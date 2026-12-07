@@ -9,7 +9,9 @@
 <script src="profile.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-n.png"><link rel="icon" href="icon-n.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
-<!-- صقر نجمة يطير (user 2026-12-07: "actual games like kids apps"; she chose the ghutra falcon img/v2/f_jump.webp for flying).
+<!-- صقر نجمة يطير (user 2026-12-07: "actual games like kids apps"). New art 2026-12-07 ("the graphics are horrabile. ask gpt"):
+     ChatGPT made img/fly/* from lesson-pipeline/requests/falcon-flight-game; she approved it. Today's falcon in two wing frames,
+     seamless desert/sea skies with a faster foreground strip on top, picture clouds (gold when caught).
      A flying game for ages 4-7: the falcon follows the child's finger up and down; clouds float in carrying a letter or a number;
      the card at the top shows which one to catch. Right cloud: sparkle and a dot fills. Other clouds just puff away (no penalty, nothing to crash into).
      4 trips (letters over the desert, numbers over the desert, letters over the sea, numbers over the sea); each trip wins a sticker.
@@ -18,29 +20,24 @@
 :root{--ink:#13275a;--ease-b:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink)}
-#sky{position:fixed;inset:0;background:linear-gradient(#5ec2ff,#a9e1ff 55%,#fff2d6);touch-action:none;overflow:hidden}
-#sky.sea{background:linear-gradient(#4fb3ff,#b5e6ff 60%,#e9fbff)}
-#sun{position:absolute;top:15%;left:26%;width:13vh;height:13vh;border-radius:50%;background:radial-gradient(#fff6c4,#ffd43b 60%,#ffb703);box-shadow:0 0 60px 20px rgba(255,212,59,.55)}
-.far{position:absolute;left:0;bottom:12%;width:200%;height:22%;will-change:transform;pointer-events:none;
-  background:radial-gradient(60% 100% at 25% 100%,#f2c27c 60%,transparent 61%),radial-gradient(50% 90% at 70% 100%,#e8b46a 60%,transparent 61%);background-size:50% 100%;opacity:.8}
-#sky.sea .far{background:radial-gradient(70% 60% at 25% 100%,#4aa6c9 60%,transparent 61%),radial-gradient(60% 50% at 75% 100%,#3a96bd 60%,transparent 61%);background-size:50% 100%;opacity:.5}
-#ground{position:absolute;left:0;right:0;bottom:0;height:15%;background:linear-gradient(#f0c27e,#d9a35a);pointer-events:none}
-#sky.sea #ground{background:linear-gradient(#2e9fd8,#1677b8)}
-#sky.sea #ground::before{content:"";position:absolute;left:0;right:0;top:-14px;height:28px;background:radial-gradient(circle at 50% 0,transparent 14px,#2e9fd8 15px) 0 0/40px 28px repeat-x}
-.deco{position:absolute;bottom:7%;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 5px rgba(80,50,10,.2))}
+#sky{position:fixed;inset:0;background:#3aa0ff;touch-action:none;overflow:hidden}
+/* scenery: the sky plate scrolls slowly, the dunes/waves strip in front scrolls faster */
+.lay{position:absolute;left:0;right:0;pointer-events:none;background-repeat:repeat-x;will-change:background-position}
+#bg{top:0;bottom:0;background-size:auto 100%;background-position:0 100%;background-image:url(img/fly/bg-desert.webp)}
+#fg{bottom:0;height:26%;background-size:auto 100%;background-image:url(img/fly/fg-desert.webp);z-index:4}
+#sky.sea #bg{background-image:url(img/fly/bg-sea.webp)}#sky.sea #fg{background-image:url(img/fly/fg-sea.webp)}
 /* the falcon */
 #falcon{position:absolute;right:12%;top:0;width:var(--fw);height:var(--fw);will-change:transform;z-index:6;pointer-events:none}
-#falcon img{width:100%;height:100%;object-fit:contain;transform:rotate(-14deg);transform-origin:50% 60%;animation:flap .5s ease-in-out infinite;filter:drop-shadow(0 12px 10px rgba(20,40,80,.25))}
-@keyframes flap{50%{transform:rotate(-14deg) scaleY(.9) translateY(4%)}}
-#falcon.yum img{animation:yum .45s var(--ease-b)}
-@keyframes yum{40%{transform:rotate(-6deg) scale(1.15)}}
+#falcon .fr{position:absolute;inset:0;transform-origin:50% 55%}
+#falcon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 10px rgba(20,40,80,.25))}
+#falcon .dn{visibility:hidden}#falcon.down .dn{visibility:visible}#falcon.down .up{visibility:hidden}
+#falcon.yum .fr{animation:yum .45s var(--ease-b)}
+@keyframes yum{40%{transform:scale(1.18) rotate(-6deg)}}
 /* clouds */
 .cl{position:absolute;top:0;left:0;width:var(--cw);height:calc(var(--cw)*.66);z-index:5;will-change:transform;pointer-events:none}
-.cl .puff{position:absolute;inset:18% 0 0;border-radius:999px;background:#fff;box-shadow:0 10px 0 rgba(150,190,230,.45),0 14px 22px rgba(40,80,140,.15)}
-.cl .puff::before,.cl .puff::after{content:"";position:absolute;background:#fff;border-radius:50%}
-.cl .puff::before{width:46%;height:90%;left:14%;top:-42%}.cl .puff::after{width:36%;height:74%;right:14%;top:-30%}
-.cl b{position:absolute;inset:14% 0 0;display:grid;place-items:center;font:700 calc(var(--cw)*.44)/1 "Noto Naskh Arabic","Baloo Bhaijaan 2",serif;color:#13275a;z-index:2}
-.cl.num b{font-family:"Baloo Bhaijaan 2",system-ui;font-weight:800}
+.cl img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 10px rgba(30,70,130,.2))}
+.cl b{position:absolute;inset:6% 0 12%;display:grid;place-items:center;font:700 calc(var(--cw)*.44)/1 "Noto Naskh Arabic","Baloo Bhaijaan 2",serif;color:#13275a;z-index:2}
+.cl.num b{font-family:"Baloo Bhaijaan 2",system-ui;font-weight:800;inset:20% 0 0;font-size:calc(var(--cw)*.4)}
 .cl.pop{transition:transform .35s ease-out,opacity .35s;opacity:0}
 .sp{position:absolute;z-index:8;pointer-events:none;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;animation:sp .7s ease-out forwards}
 @keyframes sp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
@@ -87,10 +84,9 @@ body:not(.go) #want,body:not(.go) #trip{visibility:hidden}
 </head>
 <body>
 <div id="sky">
-  <div id="sun"></div>
-  <div class="far" id="far"></div>
-  <div id="ground"></div>
-  <div id="falcon"><img src="img/v2/f_jump.webp" alt="الصقر"></div>
+  <div class="lay" id="bg"></div>
+  <div class="lay" id="fg"></div>
+  <div id="falcon"><div class="fr"><img class="up" src="img/fly/falcon-up.webp" alt="الصقر"><img class="dn" src="img/fly/falcon-down.webp" alt=""></div></div>
 </div>
 <div id="top">
   <button class="rb" id="home" aria-label="رجوع">‹</button>
@@ -116,7 +112,7 @@ const sTap=()=>tone(660,.05,0,"triangle",.05),sGot=()=>{tone(784,.1,0,"triangle"
   sTrip=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,i*.1,"triangle",.07));
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-AE";speechSynthesis.speak(u)}catch(e){}}
 /* ---------- sizes ---------- */
-let W=0,H=0,FW=0,CW=0;function size(){W=SK.clientWidth;H=SK.clientHeight;FW=Math.round(Math.min(H*.24,W*.22,220));CW=Math.round(Math.max(110,Math.min(H*.2,W*.17,190)));
+let W=0,H=0,FW=0,CW=0;function size(){W=SK.clientWidth;H=SK.clientHeight;FW=Math.round(Math.min(H*.24,W*.22,220));CW=Math.round(Math.max(120,Math.min(H*.25,W*.2,240)));
   SK.style.setProperty("--fw",FW+"px");SK.style.setProperty("--cw",CW+"px");fy=Math.min(Math.max(fy||H*.45,H*.14),H*.8);ty=fy}
 addEventListener("resize",size);
 /* ---------- the falcon follows the finger up and down ---------- */
@@ -125,10 +121,10 @@ SK.addEventListener("pointerdown",e=>{if(!run)return;try{SK.setPointerCapture(e.
 SK.addEventListener("pointermove",e=>{if(run&&(e.buttons||e.pointerType==="touch"))setY(e.clientY)});
 addEventListener("keydown",e=>{if(!run)return;if(e.key==="ArrowUp")setY(fy+FW/2-H*.12);if(e.key==="ArrowDown")setY(fy+FW/2+H*.12)});
 /* ---------- scenery ---------- */
-let deco=[],farX=0;
-function scenery(w){SK.classList.toggle("sea",w==="sea");deco.forEach(d=>d.el.remove());deco=[];
-  const pics=w==="sea"?["dhow"]:["dune"];for(let i=0;i<3;i++){const im=document.createElement("img");im.className="deco";im.src=`img/x/${pics[i%pics.length]}.webp`;im.alt="";
-    const h=w==="sea"?H*.16:H*(.16+.05*(i%2));im.style.height=h+"px";SK.insertBefore(im,FA);deco.push({el:im,x:W*(i/3)-W*.1,v:w==="sea"?.05:.07})}}
+let bgX=0,fgX=0,flapT=0;const BG=$("#bg"),FG=$("#fg");
+function scenery(w){SK.classList.toggle("sea",w==="sea")}
+/* pictures ready before the first flight (gold cloud too, so it never blinks in) */
+["fly/cloud","fly/cloud-gold","fly/falcon-down","fly/bg-sea","fly/fg-sea"].forEach(n=>{const i=new Image();i.src=`img/${n}.webp`});
 /* ---------- game ---------- */
 let T=0,target="",got=0,run=false,last=0,clouds=[],spawnT=0,miss=0,stickers=[];
 const isNum=()=>TRIPS[T].k==="num",show=v=>isNum()?AD(v):v;
@@ -136,23 +132,23 @@ function topBar(){document.body.classList.add("go");$("#wl").textContent=g("ام
   $("#dots").innerHTML="<i></i>".repeat(TRIPS[T].n);[...$("#dots").children].forEach((d,i)=>d.classList.toggle("on",i<got));
   $("#trip").innerHTML=TRIPS.map((x,i)=>`<i class="${i<stickers.length?"got":""}" style="background-image:url(img/x/${STK[i]}.webp)"></i>`).join("")}
 function spawn(){const tr=TRIPS[T],pool=isNum()?NUM:LET,v=Math.random()<.45?target:rnd(pool.filter(x=>x!==target));
-  const el=document.createElement("div");el.className="cl"+(isNum()?" num":"");el.innerHTML=`<div class="puff"></div><b>${show(v)}</b>`;SK.insertBefore(el,FA);
+  const el=document.createElement("div");el.className="cl"+(isNum()?" num":"");el.innerHTML=`<img src="img/fly/cloud.webp" alt=""><b>${show(v)}</b>`;SK.insertBefore(el,FA);
   let y=H*.14+Math.random()*(H*.62-CW*.66);const pv=clouds[clouds.length-1];if(pv&&Math.abs(pv.y-y)<CW*.5)y=H*.14+((y-H*.14+H*.3)%(H*.62-CW*.66));
   clouds.push({el,v,x:-CW,y,sp:tr.v*W*(0.9+Math.random()*.25),bob:Math.random()*6})}
 function sparkle(x,y,n=16){const C=["#ffd43b","#ff6b9d","#4dabf7","#69db7c","#ffa94d","#b197fc"];for(let i=0;i<n;i++){const s=document.createElement("div");s.className="sp";const a=i/n*Math.PI*2,r=50+Math.random()*50;
   s.style.cssText=`left:${x}px;top:${y}px;background:${C[i%6]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;SK.appendChild(s);setTimeout(()=>s.remove(),750)}}
 function tick(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;bob+=dt;
-  fy+=(ty-fy)*Math.min(1,dt*8);FA.style.transform=`translateY(${fy+Math.sin(bob*3)*6}px)`;
-  farX=(farX+dt*W*.02)%(W);$("#far").style.transform=`translateX(${farX-W}px)`;
-  deco.forEach(d=>{d.x+=d.v*W*dt;if(d.x>W+50)d.x=-W*.35;d.el.style.transform=`translateX(${d.x}px)`;d.el.style.left="0"});
+  const dy=ty-fy;fy+=dy*Math.min(1,dt*8);FA.style.transform=`translateY(${fy+Math.sin(bob*3)*6}px) rotate(${Math.max(-12,Math.min(12,-dy*.08))}deg)`;
+  flapT+=dt;if(flapT>.14){flapT=0;FA.classList.toggle("down")}
+  bgX=(bgX+dt*H*.06)%(H*2);fgX=(fgX+dt*H*.28)%(FG.clientHeight*4||1);BG.style.backgroundPositionX=bgX+"px";FG.style.backgroundPositionX=fgX+"px";
   spawnT-=dt;if(spawnT<=0){spawn();spawnT=TRIPS[T].gap*(0.85+Math.random()*.3)}
   const fx=W-W*.12-FW*.55,fcy=fy+FW*.45;/* falcon's middle */
   clouds=clouds.filter(c=>{c.x+=c.sp*dt;c.bob+=dt;const cy=c.y+Math.sin(c.bob*2)*5;c.el.style.transform=`translate(${c.x}px,${cy}px)`;
     const cx=c.x+CW/2,ccy=cy+CW*.36;if(Math.abs(cx-fx)<FW*.42+CW*.3&&Math.abs(ccy-fcy)<FW*.34+CW*.2){hit(c,cx,ccy);return false}
     if(c.x>W+20){c.el.remove();return false}return true});
   requestAnimationFrame(tick)}
-function hit(c,x,y){const el=c.el;el.classList.add("pop");el.style.transform+=" scale(1.4)";setTimeout(()=>el.remove(),360);
-  if(c.v===target){got++;sGot();sparkle(x,y);FA.classList.remove("yum");void FA.offsetWidth;FA.classList.add("yum");const d=$("#dots").children[got-1];if(d)d.classList.add("on");if(got>=TRIPS[T].n)tripDone()}
+function hit(c,x,y){const el=c.el;const right=c.v===target;setTimeout(()=>{el.classList.add("pop");el.style.transform+=" scale(1.4)"},right?160:0);setTimeout(()=>el.remove(),right?520:360);
+  if(c.v===target){const im=el.querySelector("img");if(im)im.src="img/fly/cloud-gold.webp";got++;sGot();sparkle(x,y);FA.classList.remove("yum");void FA.offsetWidth;FA.classList.add("yum");const d=$("#dots").children[got-1];if(d)d.classList.add("on");if(got>=TRIPS[T].n)tripDone()}
   else{miss++;sPuff()}}
 function clearClouds(){clouds.forEach(c=>c.el.remove());clouds=[]}
 /* ---------- screens ---------- */
@@ -170,7 +166,7 @@ function tripDone(){run=false;sTrip();stickers.push(STK[T]);topBar();sparkle(W-W
 function finish(){const stars=miss<=8?3:miss<=16?2:1;
   try{const k="najT:stars",s=JSON.parse(localStorage.getItem(k)||"0");localStorage.setItem(k,JSON.stringify(s+stars));localStorage.setItem("play_fly",JSON.stringify({1:1}))}catch(e){}
   confetti();say(g("عفيه عليك! طرت فوق البر والبحر","عفيه عليج! طرتي فوق البر والبحر"));
-  card(`<img class="pic" src="img/v2/f_dance.webp" alt=""><h1>${g("طرت فوق البر والبحر!","طرتي فوق البر والبحر!")}</h1>
+  card(`<img class="pic" src="img/x/nf_clap.webp" alt=""><h1>${g("طرت فوق البر والبحر!","طرتي فوق البر والبحر!")}</h1>
     <div class="stk">${stickers.map(s=>`<img src="img/x/${s}.webp" alt="">`).join("")}</div>
     <div class="stars">${'<img src="img/approved/reward-star.webp" alt="نجمة">'.repeat(stars)}</div>`,
     [{t:"طير مرة ثانية ↻",go:()=>{T=0;miss=0;stickers=[];used.let=[];used.num=[];startTrip()}},{t:"ألعاب ثانية",alt:1,go:goBack}])}
@@ -181,7 +177,7 @@ function confetti(){const c=$("#conf"),x=c.getContext("2d");c.width=innerWidth;c
   (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 /* ---------- start ---------- */
 size();FA.style.transform=`translateY(${fy}px)`;scenery("desert");
-card(`<img class="pic" src="img/v2/f_jump.webp" alt="الصقر"><h1>صقر نجمة يطير!</h1>
+card(`<img class="pic" src="img/fly/falcon-up.webp" alt="الصقر"><h1>صقر نجمة يطير!</h1>
   <p>${g("حرّك صبعك فوق وتحت، والصقر يطير وياك","حرّكي صبعج فوق وتحت، والصقر يطير وياج")}</p>
   <p style="font-size:clamp(16px,2.6vh,21px);color:#3b6aa8">${g("امسك الغيمة اللي فيها الحرف أو الرقم اللي فوق","امسكي الغيمة اللي فيها الحرف أو الرقم اللي فوق")}</p>
   <div class="hint"><span class="hand">👆</span></div>`,
