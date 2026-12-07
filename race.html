@@ -68,17 +68,27 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 #count{position:absolute;left:50%;top:190px;transform:translateX(-50%);z-index:9;font-size:110px;font-weight:800;color:#fff;-webkit-text-stroke:5px #e8590c;paint-order:stroke;text-shadow:0 8px 0 rgba(0,0,0,.2);pointer-events:none}
 #count.pop{animation:cpop .7s var(--ease-b)}
 @keyframes cpop{from{transform:translateX(-50%) scale(.3);opacity:0}}
-/* question panel */
-#qp{position:absolute;left:30px;right:30px;top:420px;height:216px;border-radius:32px;background:linear-gradient(#fffdf6,#fbe6c0);border:5px solid #fff;
+/* question panels: one, or two side by side when two children share the iPad */
+#qwrap{position:absolute;left:30px;right:30px;top:420px;height:216px;display:flex;gap:16px}
+.qp{flex:1;min-width:0;position:relative;border-radius:32px;background:linear-gradient(#fffdf6,#fbe6c0);border:5px solid #fff;
   box-shadow:0 8px 0 #d9b376,0 16px 26px rgba(60,35,5,.25);display:flex;align-items:center;justify-content:center;gap:24px;padding:12px 24px;transition:transform .3s var(--ease-b),opacity .3s}
-#qp.off{transform:translateY(40px);opacity:0;pointer-events:none}
-#qp .lab{font-weight:800;font-size:34px;white-space:nowrap;color:#c2410c}
+.qp.off{transform:translateY(40px);opacity:0;pointer-events:none}
+.qp .lab{font-weight:800;font-size:34px;white-space:nowrap;color:#c2410c}
 .grp{all:unset;cursor:pointer;position:relative;flex:0 1 420px;height:180px;border-radius:26px;background:#fff;border:4px solid #f1dcb2;box-shadow:0 6px 0 #e0bf86;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:8px;transition:transform .15s,opacity .3s}
 .grp img{width:76px;height:76px;object-fit:contain}
 .grp:active{transform:scale(.96)}
 .nums{display:flex;gap:16px}
 .num{all:unset;cursor:pointer;width:120px;height:120px;border-radius:28px;background:linear-gradient(#5aa9ff,#2f6fe0);border:4px solid #d7e8ff;box-shadow:0 7px 0 #1f4fae,0 12px 16px rgba(31,79,174,.3);display:grid;place-items:center;font-size:72px;font-weight:800;color:#fff;transition:transform .15s,opacity .3s}
 .num:active{transform:translateY(4px)}
+#qwrap.duo .qp{border-color:var(--cc);gap:8px;padding:10px 12px 10px 12px}
+#qwrap.duo .qp .who{position:absolute;top:-30px;right:14px;width:74px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+#qwrap.duo .grp{height:170px;flex-basis:200px;gap:2px;padding:6px}
+#qwrap.duo .grp img{width:50px;height:50px}
+#qwrap.duo .pile{height:170px;flex-basis:230px;gap:2px;padding:6px}
+#qwrap.duo .pile img{width:52px;height:52px}
+#qwrap.duo .nums{flex-direction:column;gap:8px}
+#qwrap.duo .num{width:96px;height:50px;font-size:40px;border-radius:16px}
+#qwrap.duo .qp .lab{font-size:26px}
 .pile{flex:0 1 520px;height:180px;border-radius:26px;background:#fff;border:4px solid #f1dcb2;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:8px}
 .pile img{width:80px;height:80px;object-fit:contain}
 .wob{animation:wob .4s ease}
@@ -113,6 +123,22 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 .rbtn{all:unset;cursor:pointer;min-height:60px;padding:0 32px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font:800 clamp(22px,3.8vh,30px)/1 "Baloo Bhaijaan 2",system-ui;color:#fff;background:linear-gradient(#2cc2ae,#0b7f73);border:3px solid #bff2ea;box-shadow:0 6px 0 #075d58,0 10px 18px rgba(7,93,88,.3)}
 .rbtn.alt{background:linear-gradient(#fffdf6,#fbe6c0);color:var(--ink);border-color:#fff;box-shadow:0 6px 0 #e0bf86}
 .rbtn:active{transform:translateY(4px)}
+.modes{display:flex;gap:clamp(8px,2vw,16px);flex-wrap:wrap;justify-content:center}
+.modes button{all:unset;cursor:pointer;width:clamp(140px,19vw,190px);padding:12px 8px 14px;border-radius:26px;background:#fff;border:4px solid #f1dcb2;box-shadow:0 6px 0 #e0bf86;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.modes button:active,.modes button:hover{transform:translateY(-4px);border-color:#ffd43b}
+.modes .mi{display:flex;justify-content:center;height:clamp(60px,12vh,86px)}.modes .mi img{height:100%;width:auto}
+.modes .mi.two img{height:80%}.modes .mi.two img+img{margin-inline-start:-26%;margin-top:14%}
+.modes b{font-size:clamp(20px,3.4vh,26px)}.modes small{font-size:clamp(13px,2.1vh,16px);font-weight:800;color:#7a5520}
+.pick button.taken{opacity:.25;pointer-events:none}
+.lobby{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;min-height:clamp(90px,18vh,140px);align-items:center}
+.lobby button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px 10px;border-radius:24px;background:#fff;border:4px solid #8ce99a;box-shadow:0 6px 0 #51cf66;animation:pop .4s var(--ease-b)}
+.lobby button img{width:clamp(80px,12vw,110px)}.lobby button b{font-size:clamp(20px,3.4vh,26px)}
+.lobby button:active{transform:translateY(3px)}
+.wait{display:flex;align-items:center;gap:10px;justify-content:center}
+.dots{display:inline-flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;background:#e8590c;animation:dot 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-8px);opacity:.4}}
+.podium small{font-weight:800;font-size:clamp(14px,2.4vh,18px);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #conf{position:fixed;inset:0;z-index:45;pointer-events:none}
 @media (max-height:520px){#top{top:calc(4px + env(safe-area-inset-top))}.rb{width:42px;height:42px;font-size:20px}#ttl{font-size:20px;padding:2px 16px}#ttl+i{width:42px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -126,17 +152,18 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
   <div id="flag">🏁</div>
   <div id="light"><i></i><i></i><i></i></div>
   <div id="count"></div>
-  <div id="qp" class="off"></div>
+  <div id="qwrap"></div>
 </div>
 <div id="card"><div class="box"></div></div>
 <canvas id="conf"></canvas>
 <script>
 (function(){
-const $=s=>document.querySelector(s),ST=$("#stage"),TR=$("#track"),QP=$("#qp");
-const BOY=((window.NAJMA&&NAJMA.me)||{}).gender==="m",g=(b,gl)=>BOY?b:gl;
+const $=s=>document.querySelector(s),ST=$("#stage"),TR=$("#track"),QW=$("#qwrap");
+const ME=(window.NAJMA&&NAJMA.me)||{},BOY=ME.gender==="m",g=(b,gl)=>BOY?b:gl;
 const AD=x=>String(x).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
 const IMG=n=>`img/x/${n}.webp`,rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const CARS=["car1","car2","car3","car4"];/* red, yellow, blue, purple */
+const esc=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const CARS=["car1","car2","car3","car4"],CNAME=["الحمرا","الصفرا","الزرقا","البنفسجية"];
 const PICS=["apple","banana","strawberry","orange","duck","chick","cat","dog","grapes","watermelon"];
 const GOAL=8;/* right answers to reach the finish */
 /* ---------- fit (under the top bar) ---------- */
@@ -144,74 +171,146 @@ let Z=1;function fit(){const tb=$("#top").getBoundingClientRect().bottom+4,h=inn
 addEventListener("resize",fit);fit();
 /* ---------- sound ---------- */
 let AC;function tone(f,d,t=0,ty="sine",v=.08,f2){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),q=AC.createGain(),T=AC.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);q.gain.setValueAtTime(v,T);q.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(q).connect(AC.destination);o.start(T);o.stop(T+d)}catch(e){}}
+const unlock=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};
 const sTap=()=>tone(660,.05,0,"triangle",.05),sBeep=()=>tone(660,.25,0,"square",.05),sGo=()=>tone(1320,.5,0,"square",.05),
   sVroom=()=>{tone(90,.7,0,"sawtooth",.05,320);tone(180,.5,.05,"sawtooth",.03,640)},sNo=()=>{tone(300,.12,0,"sine",.06,220);tone(140,.25,.1,"sawtooth",.025,90)},
-  sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,i*.1,"triangle",.07));
+  sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,i*.1,"triangle",.07)),sDing=()=>{tone(1047,.15,0,"triangle",.07);tone(1568,.3,.12,"triangle",.06)};
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-AE";speechSynthesis.speak(u)}catch(e){}}
-/* ---------- cars on the track ---------- */
-const X0=1000,X1=96;/* start and finish (left edge of the car) */
-let cars=[],mine=0,run=false,last=0,right=0,miss=0,qMiss=0,done=false,order=[];
-function buildCars(){TR.querySelectorAll(".lane,.car").forEach(e=>e.remove());cars=[];
-  CARS.forEach((c,i)=>{const ln=document.createElement("div");ln.className="lane"+(i===mine?" me":"")+(i?" dash":"");ln.style.top=(i*89)+"px";TR.appendChild(ln);
-    const d=document.createElement("div");d.className="car";d.innerHTML=`<i class="w w1"></i><i class="w w2"></i><div class="body"><img src="${IMG(c)}" alt=""></div><span class="speed"></span><span class="fire">🔥</span><span class="puff"></span>${i===mine?`<span class="tag">${g("أنا","أنا")}</span>`:""}`;
-    d.style.top=(i*89-2)+"px";TR.appendChild(d);cars.push({el:d,p:0,t:0,v:0,me:i===mine,fin:0})});draw()}
-function draw(){cars.forEach(c=>{c.el.style.transform=`translateX(${X0-(X0-X1)*c.p}px)`;c.el.style.setProperty("--sp",c.v>.002?Math.max(.12,.6-c.v*6)+"s":"0s")})}
-function tick(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;const me=cars[mine];
-  cars.forEach((c,i)=>{if(c.me){/* glide to the boost target */const d=c.t-c.p;c.v=Math.max(0,d*3,d>0?.06:0);c.p=Math.min(c.t,c.p+c.v*dt);if(c.p>=1&&!c.fin){c.p=1;c.fin=1;order.push(i);win()}return}
-    /* the others: keep close for excitement, but never finish before the child */
-    const cap=me.fin?1.02:Math.min(.93,me.p+.1+(i%3)*.03);const want=c.p<cap?.035+(i%3)*.006:0;c.v+= (want-c.v)*Math.min(1,dt*2);c.p=Math.min(c.p+c.v*dt,me.fin?1:cap);
+/* ---------- racers ----------
+   kind: "me" (this child, solo or online), "p1"/"p2" (two children on this iPad), "ai" (computer cars, solo only), "net" (a brother or sister on another iPad) */
+const X0=1000,X1=96;
+let MODE="solo",R=[],run=false,last=0,done=false,order=[];
+function buildCars(list){TR.querySelectorAll(".lane,.car").forEach(e=>e.remove());R=[];
+  const lanes=list.length===2?[1,2]:[0,1,2,3];
+  for(let i=0;i<4;i++){const ln=document.createElement("div");const r=list.find((x,k)=>lanes[k]===i);ln.className="lane"+(r&&r.kind!=="ai"?" me":"")+(i?" dash":"");ln.style.top=(i*89)+"px";TR.appendChild(ln)}
+  list.forEach((x,k)=>{const d=document.createElement("div");d.className="car";const tag=x.tag?`<span class="tag">${esc(x.tag)}</span>`:"";
+    d.innerHTML=`<i class="w w1"></i><i class="w w2"></i><div class="body"><img src="${IMG(CARS[x.car])}" alt=""></div><span class="speed"></span><span class="fire">🔥</span><span class="puff"></span>${tag}`;
+    d.style.top=(lanes[k]*89-2)+"px";TR.appendChild(d);R.push(Object.assign({el:d,p:0,t:0,v:0,fin:0,right:0,miss:0},x))});draw()}
+function draw(){R.forEach(c=>{c.el.style.transform=`translateX(${X0-(X0-X1)*c.p}px)`;c.el.style.setProperty("--sp",c.v>.002?Math.max(.12,.6-c.v*6)+"s":"0s")})}
+const humans=()=>R.filter(c=>c.kind!=="ai");
+function tick(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;const lead=Math.max(...humans().map(c=>c.p)),anyFin=humans().some(c=>c.fin);
+  R.forEach((c,i)=>{if(c.kind!=="ai"){const d=c.t-c.p;c.v=Math.max(0,d*3,d>0?.06:0);c.p=Math.min(c.t,c.p+c.v*dt);if(c.p>=1&&!c.fin){c.fin=1;order.push(i);arrived(c)}return}
+    /* computer cars: keep close for excitement, never finish before the child */
+    const cap=anyFin?1.02:Math.min(.93,lead+.1+(i%3)*.03),want=c.p<cap?.035+(i%3)*.006:0;c.v+=(want-c.v)*Math.min(1,dt*2);c.p=Math.min(c.p+c.v*dt,anyFin?1:cap);
     if(c.p>=1&&!c.fin){c.fin=1;order.push(i)}});
-  draw();if(!(done&&cars.every(c=>c.fin)))requestAnimationFrame(tick);else run=false}
-/* ---------- questions ---------- */
+  draw();if(!(done&&R.every(c=>c.fin||c.kind==="net")))requestAnimationFrame(tick);else run=false}
+function boost(c){c.el.classList.remove("boost");void c.el.offsetWidth;c.el.classList.add("boost");setTimeout(()=>c.el.classList.remove("boost"),650)}
+/* ---------- questions (one panel per child on this iPad) ---------- */
 function sparkle(el,n=16){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,C=["#ffd43b","#ff6b9d","#4dabf7","#69db7c","#ffa94d","#b197fc"];
-  for(let i=0;i<n;i++){const s=document.createElement("div");s.className="sp";const a=i/n*Math.PI*2,R=60+Math.random()*50;s.style.cssText=`left:${x}px;top:${y}px;background:${C[i%6]};--x:${Math.cos(a)*R}px;--y:${Math.sin(a)*R}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),750)}}
-let lastType="";
-function ask(){qMiss=0;const k=rnd(PICS),type=right<2?"more":lastType==="more"?"count":"more";lastType=type;
-  if(type==="more"){/* tap the side with more; the gap gets smaller as the race goes on */
-    const gap=right<3?2+Math.floor(Math.random()*2):1+Math.floor(Math.random()*2);let a=1+Math.floor(Math.random()*(6-gap)),b=a+gap;if(Math.random()<.5)[a,b]=[b,a];
+  for(let i=0;i<n;i++){const s=document.createElement("div");s.className="sp";const a=i/n*Math.PI*2,D=60+Math.random()*50;s.style.cssText=`left:${x}px;top:${y}px;background:${C[i%6]};--x:${Math.cos(a)*D}px;--y:${Math.sin(a)*D}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),750)}}
+function makePanels(){QW.innerHTML="";QW.className=humans().filter(c=>c.kind!=="net").length>1?"duo":"";
+  humans().filter(c=>c.kind!=="net").forEach(c=>{const p=document.createElement("div");p.className="qp off";p.style.setProperty("--cc",["#ff6b6b","#fcc419","#4dabf7","#b197fc"][c.car]);
+    if(QW.className)p.innerHTML="";QW.appendChild(p);c.panel=p;c.qType="";c.lock=false})}
+function ask(c){if(done)return;const P=c.panel;c.qMiss=0;const k=rnd(PICS),duo=QW.className==="duo",type=c.right<2?"more":c.qType==="more"?"count":"more";c.qType=type;
+  const badge=duo?`<img class="who" src="${IMG(CARS[c.car])}" alt="">`:"";
+  if(type==="more"){const gap=c.right<3?2+Math.floor(Math.random()*2):1+Math.floor(Math.random()*2);let a=1+Math.floor(Math.random()*(6-gap)),b=a+gap;if(Math.random()<.5)[a,b]=[b,a];
     const row=n=>Array.from({length:n},()=>`<img src="${IMG(k)}" alt="">`).join("");
-    QP.innerHTML=`<button class="grp" data-ok="${a>b?1:""}">${row(a)}</button><span class="lab">${g("وين أكثر؟","وين أكثر؟")}</span><button class="grp" data-ok="${b>a?1:""}">${row(b)}</button>`}
-  else{const n=1+Math.floor(Math.random()*(right<5?5:7)),opts=shuf([n,...shuf([1,2,3,4,5,6,7,8].filter(x=>x!==n&&Math.abs(x-n)<=3)).slice(0,2)]);
-    QP.innerHTML=`<div class="pile">${Array.from({length:n},()=>`<img src="${IMG(k)}" alt="">`).join("")}</div><span class="lab">كم؟</span><div class="nums">${opts.map(o=>`<button class="num" data-ok="${o===n?1:""}">${AD(o)}</button>`).join("")}</div>`}
-  QP.querySelectorAll("button").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();answer(b)}));QP.classList.remove("off")}
-let lock=false;
-function answer(b){if(lock||!run)return;sTap();const me=cars[mine];
-  if(b.dataset.ok){lock=true;b.classList.add("gotit");sparkle(b);right++;me.t=Math.min(1,right/GOAL);sVroom();
-    me.el.classList.remove("boost");void me.el.offsetWidth;me.el.classList.add("boost");setTimeout(()=>me.el.classList.remove("boost"),650);
-    setTimeout(()=>{QP.classList.add("off");setTimeout(()=>{lock=false;if(right<GOAL)ask()},350)},650)}
-  else{miss++;qMiss++;sNo();b.classList.remove("wob");void b.offsetWidth;b.classList.add("wob");setTimeout(()=>b.classList.add("faded"),400);
-    me.el.classList.remove("sput");void me.el.offsetWidth;me.el.classList.add("sput");
-    if(qMiss>=1){const ok=QP.querySelector('[data-ok="1"]');if(ok)setTimeout(()=>ok.classList.add("right"),450)}}}
-/* ---------- start: countdown with a traffic light ---------- */
+    P.innerHTML=`${badge}<button class="grp" data-ok="${a>b?1:""}">${row(a)}</button><span class="lab">${duo?"أكثر؟":"وين أكثر؟"}</span><button class="grp" data-ok="${b>a?1:""}">${row(b)}</button>`}
+  else{const n=1+Math.floor(Math.random()*(c.right<5?5:7)),opts=shuf([n,...shuf([1,2,3,4,5,6,7,8].filter(x=>x!==n&&Math.abs(x-n)<=3)).slice(0,2)]);
+    P.innerHTML=`${badge}<div class="pile">${Array.from({length:n},()=>`<img src="${IMG(k)}" alt="">`).join("")}</div><span class="lab">كم؟</span><div class="nums">${opts.map(o=>`<button class="num" data-ok="${o===n?1:""}">${AD(o)}</button>`).join("")}</div>`}
+  P.querySelectorAll("button").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();answer(c,b)}));P.classList.remove("off")}
+function answer(c,b){if(c.lock||!run||done)return;sTap();
+  if(b.dataset.ok){c.lock=true;b.classList.add("gotit");sparkle(b);c.right++;c.t=Math.min(1,c.right/GOAL);sVroom();boost(c);if(MODE==="net")net.send("pos",{t:c.t});
+    setTimeout(()=>{c.panel.classList.add("off");setTimeout(()=>{c.lock=false;if(c.right<GOAL)ask(c)},350)},650)}
+  else{c.miss++;c.qMiss++;sNo();b.classList.remove("wob");void b.offsetWidth;b.classList.add("wob");setTimeout(()=>b.classList.add("faded"),400);
+    c.el.classList.remove("sput");void c.el.offsetWidth;c.el.classList.add("sput");const ok=c.panel.querySelector('[data-ok="1"]');if(ok)setTimeout(()=>ok.classList.add("right"),450)}}
+/* ---------- countdown with a traffic light ---------- */
 function countdown(){const L=$("#light"),I=L.querySelectorAll("i"),C=$("#count");L.classList.add("on");I.forEach(i=>i.className="");
-  const step=(n,f)=>setTimeout(f,n);const show=t=>{C.textContent=t;C.classList.remove("pop");void C.offsetWidth;C.classList.add("pop")};
+  const step=(n,f)=>setTimeout(f,n),show=t=>{C.textContent=t;C.classList.remove("pop");void C.offsetWidth;C.classList.add("pop")};
   step(400,()=>{I[0].className="r";show("٣");sBeep()});step(1300,()=>{I[1].className="r";show("٢");sBeep()});step(2200,()=>{I[2].className="r";show("١");sBeep()});
-  step(3100,()=>{I.forEach(i=>i.className="g");show("يلا!");sGo();run=true;last=performance.now();requestAnimationFrame(tick);ask()});
+  step(3100,()=>{I.forEach(i=>i.className="g");show("يلا!");sGo();run=true;last=performance.now();requestAnimationFrame(tick);humans().filter(c=>c.panel).forEach(ask)});
   step(3900,()=>{L.classList.remove("on");C.textContent=""})}
-function go(i){mine=i;CARD.classList.remove("on");right=0;miss=0;done=false;order=[];lock=false;buildCars();QP.classList.add("off");countdown()}
-/* ---------- finish ---------- */
-function win(){done=true;QP.classList.add("off");sWin();confetti();say(g("فزت! أنت الأول!","فزتي! انتي الأولى!"));
-  setTimeout(()=>{const stars=miss<=2?3:miss<=5?2:1;
-    try{const k="najT:stars",s=JSON.parse(localStorage.getItem(k)||"0");localStorage.setItem(k,JSON.stringify(s+stars));localStorage.setItem("play_race",JSON.stringify({1:1}))}catch(e){}
-    const others=[0,1,2,3].filter(i=>i!==mine).sort((a,b)=>cars[b].p-cars[a].p);
-    card(`<h1>${g("فزت! أنت الأول!","فزتي! انتي الأولى!")} 🏆</h1>
-      <div class="podium"><div class="p2"><img src="${IMG(CARS[others[0]])}" alt=""><b>٢</b></div><div class="p1"><img src="${IMG(CARS[mine])}" alt="" style="animation-delay:.2s"><b>١</b></div><div class="p3"><img src="${IMG(CARS[others[1]])}" alt="" style="animation-delay:.1s"><b>٣</b></div></div>
+function race(list){CARD.classList.remove("on");done=false;order=[];buildCars(list);makePanels();countdown()}
+/* ---------- the end ---------- */
+function arrived(c){if(done)return;done=true;humans().forEach(h=>h.panel&&h.panel.classList.add("off"));sWin();confetti();
+  if(MODE==="net"&&c.kind==="me")net.send("fin",{});
+  const mine=humans().filter(h=>h.kind!=="net"),meWon=c.kind!=="net",stars=Math.max(...mine.map(h=>h.miss<=2?3:h.miss<=5?2:1));
+  try{const k="najT:stars",s=JSON.parse(localStorage.getItem(k)||"0");localStorage.setItem(k,JSON.stringify(s+stars));localStorage.setItem("play_race",JSON.stringify({1:1}))}catch(e){}
+  const title=MODE==="solo"?g("فزت! أنت الأول!","فزتي! انتي الأولى!"):MODE==="duo"?`السيارة ${CNAME[c.car]} فازت!`:meWon?g("فزت! أنت الأول!","فزتي! انتي الأولى!"):`🥇 ${esc(c.tag)}`;
+  say(MODE==="duo"?"عفيه عليكم الثنين":title);
+  setTimeout(()=>{const rest=R.filter(x=>x!==c).sort((a,b)=>b.p-a.p),pod=(x,n,cls,dl)=>x?`<div class="${cls}"><img src="${IMG(CARS[x.car])}" alt="" style="animation-delay:${dl}s">${x.tag?`<small>${esc(x.tag)}</small>`:""}<b>${n}</b></div>`:"";
+    card(`<h1>${title} 🏆</h1>${MODE!=="solo"?`<p>${MODE==="duo"?"سباق حلو! عفيه عليكم الثنين":meWon?"سباق حلو!":"سباق حلو! المرة الياية دورك!"}</p>`:""}
+      <div class="podium">${pod(rest[0],"٢","p2",0)}${pod(c,"١","p1",.2)}${pod(rest[1],"٣","p3",.1)}</div>
       <div class="stars">${'<img src="img/approved/reward-star.webp" alt="نجمة">'.repeat(stars)}</div>`,
-      [{t:"سباق ثاني ↻",go:choose},{t:"ألعاب ثانية",alt:1,go:goBack}])},1600)}
+      [{t:"سباق ثاني ↻",go:MODE==="net"?lobby:start},{t:"ألعاب ثانية",alt:1,go:goBack}])},1700)}
 /* ---------- screens ---------- */
 const CARD=$("#card"),BOX=CARD.querySelector(".box");
 function card(html,btns){BOX.innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button class="rbtn ${b.alt?"alt":""}" data-i="${i}">${b.t}</button>`).join("")}</div>`:"");
   BOX.querySelectorAll(".rbtn").forEach(el=>el.onclick=()=>{sTap();btns[el.dataset.i].go()});CARD.classList.add("on");BOX.style.animation="none";void BOX.offsetWidth;BOX.style.animation=""}
-function choose(){run=false;card(`<h1>سباق السيارات</h1><p>${g("اختار سيارتك!","اختاري سيارتج!")}</p>
-  <div class="pick">${CARS.map((c,i)=>`<button data-c="${i}" aria-label="سيارة ${i+1}"><img src="${IMG(c)}" alt=""></button>`).join("")}</div>
-  <p style="font-size:clamp(16px,2.6vh,21px);color:#7a5520">${g("كل ما تجاوب صح، سيارتك تطير!","كل ما تجاوبين صح، سيارتج تطير!")}</p>`,[]);
-  BOX.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{sTap();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}go(+b.dataset.c)})}
-function goBack(){try{speechSynthesis.cancel()}catch(e){}location.href="world.html#c=name"}
+function pickCar(title,taken,then){card(`<h1>${title}</h1><div class="pick">${CARS.map((c,i)=>`<button data-c="${i}" ${i===taken?'class="taken" disabled':""} aria-label="السيارة ${CNAME[i]}"><img src="${IMG(c)}" alt=""></button>`).join("")}</div>`,[{t:"‹ رجوع",alt:1,go:start}]);
+  BOX.querySelectorAll(".pick button:not(.taken)").forEach(b=>b.onclick=()=>{sTap();unlock();then(+b.dataset.c)})}
+/* first screen: how to play */
+function start(){run=false;done=true;if(net)net.leave();MODE="solo";
+  card(`<h1>سباق السيارات</h1><p>${g("كل ما تجاوب صح، سيارتك تطير!","كل ما تجاوبين صح، سيارتج تطير!")}</p>
+    <div class="modes">
+      <button data-m="solo"><span class="mi"><img src="${IMG("car3")}" alt=""></span><b>وحدي</b></button>
+      <button data-m="duo"><span class="mi two"><img src="${IMG("car1")}" alt=""><img src="${IMG("car2")}" alt=""></span><b>اثنين هني</b><small>على نفس الآيباد</small></button>
+      <button data-m="net"><span class="mi two"><img src="${IMG("car4")}" alt=""><img src="${IMG("car3")}" alt=""></span><b>مع العيلة</b><small>كل واحد من آيباده 📶</small></button>
+    </div>`,[]);
+  BOX.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>{sTap();unlock();const m=b.dataset.m;
+    if(m==="solo")pickCar(g("اختار سيارتك!","اختاري سيارتج!"),-1,ci=>{MODE="solo";race([0,1,2,3].map(i=>i===ci?{kind:"me",car:i,tag:"أنا"}:{kind:"ai",car:i}))});
+    if(m==="duo")pickCar("اللاعب ١: اختار سيارتك",-1,a=>pickCar("اللاعب ٢: اختار سيارتك",a,b=>{MODE="duo";race([{kind:"p1",car:a,tag:"١"},{kind:"p2",car:b,tag:"٢"}])}));
+    if(m==="net")pickCar(g("اختار سيارتك!","اختاري سيارتج!"),-1,ci=>{myCar=ci;lobby()})})}
+/* ---------- family online: only this family's children can find each other ----------
+   The room name comes from the family's own child ids (from family_board, which needs this iPad's family link), so nobody outside the family can join.
+   Only first names, car colours and race progress are sent; nothing is saved on the server. */
+let net=null,myCar=2,fam=null,peers={},peer=null,inviteTo=null,lobbyT=null;
+async function family(){if(/famtest=/.test(location.search)){const n=decodeURIComponent((location.search.match(/famtest=([^&]+)/)||[])[1]||"test");return {room:"najma-race-test",me:{id:"t-"+n,name:n},kids:null}}
+  const DEVT=window.NAJMA&&NAJMA.raw&&NAJMA.raw.get("najma:dev");if(!DEVT||!NAJMA.rpc||!ME.id)return null;
+  let L=null;try{L=await NAJMA.rpc("family_board",{tok:DEVT})}catch(e){}if(!Array.isArray(L)||L.length<2)return null;
+  const ids=L.map(c=>String(c.id)).sort(),buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("najma-race|"+ids.join("|"))),
+    hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
+  const meRow=L.find(c=>String(c.id)===String(ME.id))||{};
+  return {room:"najma-race-"+hex,me:{id:String(ME.id),name:meRow.nameAr||meRow.name||ME.nameAr||ME.name||""},kids:new Set(ids)}}
+function Net(room,meId,onMsg){const U=`${SUPA.url.replace(/^http/,"ws")}/realtime/v1/websocket?apikey=${encodeURIComponent(SUPA.key)}&vsn=1.0.0`,T="realtime:"+room;
+  let ws=null,ref=1,hb=null,open=false,closed=false,q=[];
+  const raw=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+  function connect(){if(closed)return;ws=new WebSocket(U);
+    ws.onopen=()=>{raw({topic:T,event:"phx_join",payload:{config:{broadcast:{self:false},presence:{key:""},private:false}},ref:String(ref++),join_ref:"1"});
+      hb=setInterval(()=>raw({topic:"phoenix",event:"heartbeat",payload:{},ref:String(ref++)}),25000)};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.event==="phx_reply"&&m.payload&&m.payload.status==="ok"&&!open){open=true;q.splice(0).forEach(raw)}
+      if(m.event==="broadcast"&&m.payload&&m.payload.payload){const p=m.payload.payload;if(p.from&&p.from!==meId)onMsg(m.payload.event,p)}};
+    ws.onclose=()=>{open=false;clearInterval(hb);if(!closed)setTimeout(connect,2000)}}
+  connect();
+  return {send(ev,p){const o={topic:T,event:"broadcast",payload:{type:"broadcast",event:ev,payload:Object.assign({from:meId},p)},ref:String(ref++),join_ref:"1"};if(open)raw(o);else q.push(o)},
+    leave(){closed=true;clearInterval(hb);try{ws&&ws.close()}catch(e){}net=null;clearInterval(lobbyT)}}}
+function onNet(ev,p){if(fam.kids&&!fam.kids.has(String(p.from)))return;/* only our own family */
+  const nm=String(p.name||"").slice(0,24);
+  if(ev==="here"){peers[p.from]={id:p.from,name:nm,car:+p.car||0,at:Date.now(),busy:!!p.busy};if(LOB)drawLobby();return}
+  if(ev==="invite"&&p.to===fam.me.id&&LOB){sDing();card(`<h1>🏁 ${esc(nm)}</h1><div class="pick"><button disabled class="taken" style="opacity:1"><img src="${IMG(CARS[+p.car||0])}" alt=""></button></div><p>سباق؟ 🏁</p>`,
+      [{t:"يلا! ▶",go:()=>{let c=myCar;if(c===(+p.car||0))c=(c+1)%4;myCar=c;net.send("accept",{to:p.from,car:c,name:fam.me.name});goNet({id:p.from,name:nm,car:+p.car||0})}},{t:"مب الحين",alt:1,go:()=>{net.send("no",{to:p.from});drawLobby(true)}}]);return}
+  if(ev==="accept"&&p.to===fam.me.id&&inviteTo===p.from){goNet({id:p.from,name:nm,car:+p.car||0});return}
+  if(ev==="no"&&p.to===fam.me.id&&inviteTo===p.from){inviteTo=null;drawLobby(true);return}
+  if(!peer||p.from!==peer.id)return;
+  const them=R.find(c=>c.kind==="net");if(!them)return;
+  if(ev==="pos"){them.t=Math.max(them.t,Math.min(1,+p.t||0));boost(them)}
+  if(ev==="fin"){them.t=1}
+  if(ev==="bye"&&!done){them.tag=them.tag+" 📴"}}
+let LOB=false;
+async function lobby(){MODE="net";run=false;done=true;LOB=true;peer=null;inviteTo=null;
+  card(`<h1>مع العيلة</h1><p>…</p>`,[{t:"‹ رجوع",alt:1,go:()=>{LOB=false;start()}}]);
+  if(!fam)fam=await family();
+  if(!fam){card(`<h1>مع العيلة</h1><p>هذا يشتغل على آيبادات العيلة بس.<br>${g("العب وحدك أو اثنين هني","العبي وحدج أو اثنين هني")}</p>`,[{t:"‹ رجوع",alt:1,go:()=>{LOB=false;start()}}]);return}
+  if(!net)net=Net(fam.room,fam.me.id,onNet);
+  const hello=()=>net&&net.send("here",{name:fam.me.name,car:myCar,busy:!LOB});hello();clearInterval(lobbyT);lobbyT=setInterval(hello,3000);drawLobby(true)}
+function drawLobby(force){if(!LOB)return;if(!force&&CARD.querySelector(".lobby")==null)return;
+  const now=Date.now(),on=Object.values(peers).filter(x=>now-x.at<9000&&!x.busy);
+  /* redraw only when someone comes or goes, so the card does not flicker */const key=on.map(x=>x.id+":"+x.car).sort().join();if(!force&&key===drawLobby.k&&CARD.querySelector(".lobby"))return;drawLobby.k=key;
+  const list=on.length?`<div class="lobby">${on.map(x=>`<button data-id="${esc(x.id)}"><img src="${IMG(CARS[x.car])}" alt=""><b>${esc(x.name)}</b></button>`).join("")}</div>`
+    :`<div class="lobby"><p class="wait"><span class="dots"><i></i><i></i><i></i></span>${g("ننتظر أخوانك وخواتك…","ننتظر أخوانج وخواتج…")}</p></div><p style="font-size:clamp(15px,2.4vh,19px);color:#7a5520">خلّهم يفتحون سباق السيارات ويضغطون «مع العيلة»</p>`;
+  card(`<h1>مع العيلة</h1>${on.length?`<p>${g("منو تبا تسابق؟","منو تبين تسابقين؟")}</p>`:""}${list}`,[{t:"‹ رجوع",alt:1,go:()=>{LOB=false;if(net)net.leave();start()}}]);
+  BOX.querySelectorAll(".lobby button").forEach(b=>b.onclick=()=>{sTap();const x=peers[b.dataset.id];if(!x)return;inviteTo=x.id;net.send("invite",{to:x.id,name:fam.me.name,car:myCar});
+    card(`<h1>🏁 ${esc(x.name)}</h1><p class="wait"><span class="dots"><i></i><i></i><i></i></span>ننتظر الجواب…</p>`,[{t:"‹ رجوع",alt:1,go:()=>{inviteTo=null;drawLobby(true)}}])})}
+setInterval(()=>{if(LOB&&!inviteTo&&CARD.querySelector(".lobby"))drawLobby(false)},3000);
+function goNet(other){LOB=false;inviteTo=null;peer=other;net.send("here",{name:fam.me.name,car:myCar,busy:true});
+  race([{kind:"me",car:myCar,tag:"أنا"},{kind:"net",car:other.car===myCar?(myCar+1)%4:other.car,tag:other.name}])}
+addEventListener("pagehide",()=>{if(net){net.send("bye",{});net.leave()}});
+function goBack(){try{speechSynthesis.cancel()}catch(e){}if(net){net.send("bye",{});net.leave()}location.href="world.html#c=name"}
 $("#home").onclick=()=>{sTap();goBack()};
 function confetti(){const c=$("#conf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#f5b700","#2f9a57","#2567c9","#e8590c","#d6336c","#7048e8"];
   const P=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6.3,s:6+Math.random()*8,c:rnd(cols)}));let t=0;
   (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<170)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
-buildCars();choose();
+buildCars([0,1,2,3].map(i=>({kind:"ai",car:i})));start();
 })();
 </script>
 </body>
