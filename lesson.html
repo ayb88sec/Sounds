@@ -293,7 +293,7 @@ Promise.all(jobs).then(()=>{window._redraw&&window._redraw();if(TYPE==="listen"&
 window.NAJMA_PROGRESS=()=>{const all=TYPE==="quiz"?QZ.map(q=>q.q):ITEMS;return {done:all.filter(x=>done[x]).length,total:all.length}};
 window.NAJMA_RESET=()=>localStorage.removeItem(KEY);
 </script>
-<script src="extras.js?v=10"></script>
+<script src="extras.js?v=11"></script>
 <script src="hint.js?v=1"></script>
 </body>
 </html>

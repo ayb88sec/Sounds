@@ -290,4 +290,4 @@ window.NAJMA.aiSay=function(text,lang,rate){const id=++aiRun;if(aiA){aiA.onended
 /* no scroll bars anywhere on the child's screens (user 2026-12-06: "a scrolling bar still shows its wrong") */
 (function(){try{if(/parent\.html$/.test(location.pathname))return;const st=document.createElement("style");st.textContent="html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}})();
 /* Emirati wording for the child (emirati.js, user 2026-12-06) */
-(function(){try{if(/(parent|guide|families|exam|home\d?|story-[a-z]+)\.html$/.test(location.pathname))return;var s=document.createElement("script");s.src="emirati.js?v=4";(document.head||document.documentElement).appendChild(s)}catch(e){}})();
+(function(){try{if(/(parent|guide|families|exam|home\d?|story-[a-z]+)\.html$/.test(location.pathname))return;var s=document.createElement("script");s.src="emirati.js?v=6";(document.head||document.documentElement).appendChild(s)}catch(e){}})();

@@ -37,6 +37,11 @@
     "اختر سورة، واسمع قصتها، واحفظها":["اختار سورة، اسمع قصتها واحفظها","اختاري سورة، اسمعي قصتها واحفظيها"],
     "اضغط الآية، ثم صورتها":["اضغط على الآية، وبعدين صورتها","اضغطي على الآية، وبعدين صورتها"],
     "اضغط بعد أن تسمّع السورة كاملة لماما أو بابا":["اضغط هني بعد ما تسمّع السورة لماما ولا بابا","اضغطي هني بعد ما تسمّعين السورة لماما ولا بابا"],
+    /* أركان (user 2026-12-07) */
+    "أركان الإسلام خمسة! اضغط على كل ركن ⭐":["أركان الإسلام خمسة! اضغط على كل ركن ⭐","أركان الإسلام خمسة! اضغطي على كل ركن ⭐"],
+    "أركان الإيمان ستة! اضغط على كل ركن ⭐":["أركان الإيمان ستة! اضغط على كل ركن ⭐","أركان الإيمان ستة! اضغطي على كل ركن ⭐"],
+    "اضغط على كل ركن ⭐":["اضغط على كل ركن ⭐","اضغطي على كل ركن ⭐"],
+    "حاول مرة ثانية 💪":["حاول مرة ثانية 💪","حاولي مرة ثانية 💪"],
     /* where / what */
     "أين حرف":["وين حرف","وين حرف"],
     "أين هذه الكلمة؟":["وين هالكلمة؟","وين هالكلمة؟"],
@@ -184,6 +189,28 @@
     .observe(document.body,{subtree:true,childList:true,characterData:true})};
   document.body?start():document.addEventListener("DOMContentLoaded",start);
   /* in the voice (Google fallback and the iPad's Arabic voice); recorded clips are looked up before this, by their own words */
-  if(N.aiSay){const a=N.aiSay;N.aiSay=function(t,l,r){return a.call(this,(!l||l==="ar")?em(t):t,l,r)}}
-  try{const sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{try{if(/^ar/i.test(u.lang||""))u.text=em(u.text)}catch(e){}return sp(u)}}catch(e){}
+  /* Arabic voice (user 2026-12-07): the computer voices (the iPad's Saudi voice, Google, Fatima/Hamdan) all said Emirati wrong, so they are OFF for Arabic.
+     A line plays only in the parent's own voice: recorded once in parent.html#say ("🎤 سجّلي صوتك"), saved as ov["v:em"][text], played here in every lesson and game.
+     A line she has not recorded yet stays silent (the words still show). Recordings each page plays itself (letters, lessons, stories) are untouched.
+     To bring a computer voice back for unrecorded lines, set ARABIC_COMPUTER_VOICE = true. */
+  const ARABIC_COMPUTER_VOICE=false;
+  const EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D•]/gu,norm=t=>String(t||"").replace(EMO," ").replace(/ﷺ/g,"صلى الله عليه وسلم").replace(/\s+/g," ").trim();
+  let MY={};const loadMine=()=>{try{if(N.voiceSet)N.voiceSet("em").then(v=>{const m={};Object.keys((v&&v.mine)||{}).forEach(k=>{m[norm(k)]=v.mine[k]});MY=m}).catch(()=>{})}catch(e){}};loadMine();
+  const mineOf=t=>MY[norm(t)]||MY[norm(String(t).replace(/صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ/g,"ﷺ"))]||null;
+  /* one audio element, unlocked on the first tap (iPad only lets a page play sound it started from a tap) */
+  const A=new Audio();A.preload="auto";let Q=[],cur=null;
+  addEventListener("pointerdown",function un(){removeEventListener("pointerdown",un,true);try{A.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";const p=A.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},true);
+  function next(){cur=Q.shift()||null;if(!cur)return;try{cur.start&&cur.start()}catch(e){}A.onended=A.onerror=()=>{const c=cur;try{c.end&&c.end()}catch(e){}next()};A.src=cur.src;const p=A.play();if(p&&p.catch)p.catch(()=>{const c=cur;cur=null;Q=[];try{c.end&&c.end()}catch(e){}})}
+  function stopMine(){Q=[];cur=null;A.onended=A.onerror=null;try{A.pause()}catch(e){}}
+  N.emMine=mineOf;N.emStop=stopMine;N.emReload=loadMine;
+  if(N.aiSay){const a=N.aiSay;N.aiSay=function(t,l,r){if(!l||l==="ar"){t=em(t);const u=mineOf(t);try{N.aiStop&&N.aiStop()}catch(e){}stopMine();
+      if(u)return new Promise(res=>{Q.push({src:u,end:res});next()});
+      if(!ARABIC_COMPUTER_VOICE)return Promise.resolve()}
+    stopMine();return a.call(this,t,l,r)}}
+  try{const SS=speechSynthesis,sp=SS.speak.bind(SS),cn=SS.cancel.bind(SS);
+    SS.cancel=()=>{stopMine();return cn()};
+    SS.speak=u=>{try{if(/^ar/i.test(u.lang||"")){u.text=em(u.text);const m=mineOf(u.text);
+        if(m){Q.push({src:m,start:()=>{try{u.onstart&&u.onstart({})}catch(e){}},end:()=>{try{u.onend&&u.onend({})}catch(e){}}});if(!cur)next();return}
+        if(!ARABIC_COMPUTER_VOICE){setTimeout(()=>{try{u.onend&&u.onend({})}catch(e){}},0);return}}}catch(e){}
+      return sp(u)}}catch(e){}
 })();

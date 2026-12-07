@@ -724,7 +724,8 @@ GROUPS.math=[["الأرقام","m_123",["numEn"]],["العدّ","x_duck",["p_duc
 GROUPS.en[0][2].push("p_bees");GROUPS.en[1][2].push("p_endings");
 /* feelings: Arabic in العربية, English in English (user 2026-11-20) */
 GROUPS.ar.splice(2,0,["المشاعر",GIRL?"../x/feg0":"x_feel",["p_feelL"]]);GROUPS.en.splice(2,0,["Feelings",GIRL?"../x/feg0":"x_feel",["p_feelEn"]]);GROUPS.en.push(["Science","n_plants",["p_plants"]]);
-GROUPS.deen=[["أركاني","d_pillars",["islam","iman","p_islam","p_aqeeda"]],["صلاتي","x_pray",["p_wudu","p_salah","p_five","lsTah"]],["القرآن","d_quran",["quran","s:"]],["أدعية","d_dua",["duas"]],["أخلاقي","x_manners",["p_akhlaq","lsAkh","lsShukr"]],["نبيي ﷺ","x_tree",["p_nasab"]]];
+/* أركان الإسلام and أركان الإيمان are two separate cards (user 2026-12-07: one card mixing both confused the kids) */
+GROUPS.deen=[["أركان الإسلام","d_pillars",["islam","p_islam"]],["أركان الإيمان","d_pillars",["iman","p_aqeeda"]],["صلاتي","x_pray",["p_wudu","p_salah","p_five","lsTah"]],["القرآن","d_quran",["quran","s:"]],["أدعية","d_dua",["duas"]],["أخلاقي","x_manners",["p_akhlaq","lsAkh","lsShukr"]],["نبيي ﷺ","x_tree",["p_nasab"]]];
 /* عالمي: every activity as its own icon on the first page, writing the name first (user 2026-11-20) */
 delete GROUPS.name;
 /* distinct pictures from ChatGPT (2026-11-20): no card repeats another card's picture */
@@ -732,7 +733,7 @@ delete GROUPS.name;
  I("ar","الرياضيات","n_maths");I("en","Maths","n_maths");I("ar","الوقت","n_time");I("en","Time","n_time");I("ar","الألوان","n_colours");I("en","Colours","n_colours");
  I("math","العدّ","n_counting");I("math","الجمع","n_adding");I("math","الطرح","n_takeaway");I("math","أكثر وأقل","n_moreless");I("math","الساعة","n_clock");
  I("mathen","Adding","n_adding");I("mathen","Taking away","n_takeaway");I("mathen","Clock","n_clock");
- I("deen","أركاني","n_pillars_islam");I("deen","صلاتي","n_salah");I("deen","أخلاقي","n_akhlaq");I("deen","نبيي ﷺ","n_nabi")}
+ I("deen","أركان الإسلام","n_pillars_islam");I("deen","أركان الإيمان","n_pillars_iman");I("deen","صلاتي","n_salah");I("deen","أخلاقي","n_akhlaq");I("deen","نبيي ﷺ","n_nabi")}
 Object.assign(LI,{wsCnt:"n_counting",wsCntAr:"n_counting",wsNum:"e_123",wsNumAr:"e_123",wsMath:"n_maths",wsMathAr:"n_maths",wsSens:"n_senses",wsFoc:"n_focus",wsMaze:"n_maze",wsBwl:"n_sortfish",islam:"n_pillars_islam",iman:"n_pillars_iman",lsShukr:"n_thanks",lsAkh:"n_lsAkh",lsTah:"n_lsTah",name:"n_name",clock:"n_clock",clockAr:"n_clock",clockEn:"n_clock",mathPlus:"n_adding",mathMinus:"n_takeaway",mathPlusEn:"n_adding",mathMinusEn:"n_takeaway"});
 const CHEST={en:["Worksheets","a_chest"],ar:["أوراق العمل","a_chest"],deen:["أوراق العمل","d_chest"],math:["أوراق العمل","m_chest"],mathen:["Worksheets","m_chest"]};
 /* every visible lesson in the app, plus maths split into adding and taking away */

@@ -763,6 +763,58 @@ async function drawAllV(){
 document.querySelector('nav [data-t="secs"]').addEventListener("click",()=>drawSecs());document.querySelector('nav [data-t="voice"]').addEventListener("click",()=>drawVoice());
 /* parent.html#rec: open "كل الجمل العربية" straight away (her recording page, 2026-11-19) */
 if(location.hash==="#rec"){let tries=0;const goRec=()=>{const n=document.querySelector('nav [data-t="secs"]');if(n&&n.offsetParent&&typeof FID!=="undefined"&&FID){n.click();openSub("allv","🎙️ سجّلي صوتك");drawAllV()}else if(tries++<360)setTimeout(goRec,500)};setTimeout(goRec,800)}
+/* 🎤 سجّلي صوتك: ONE simple page to record her own voice for every Arabic line the app says (user 2026-12-07: "make it simple, I don't want to try to find things").
+   One sentence at a time, the falcon's most-heard words first (voice/em/lines.json, tools/make-em-voice.py --record-list).
+   Saved like her other sentence recordings: locked in the family's qimg section, ov["v:em"][text]. emirati.js plays them in every lesson and game. */
+let sayL=null,sayI=0,sayF="todo",sayQ="",sayA=null;
+function sayOpen(){let o=$("sayPg");if(!o){o=document.createElement("div");o.id="sayPg";o.dir="rtl";
+  o.style.cssText="position:fixed;inset:0;z-index:150;background:linear-gradient(#fff8ec,#fbe6c0);display:flex;flex-direction:column;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;color:#13275a;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))";
+  o.innerHTML=`<style>
+#sayPg .top{display:flex;align-items:center;gap:12px}#sayPg h2{margin:0;font-size:26px;flex:1}
+#sayPg .x{border:0;border-radius:999px;background:#fff;box-shadow:0 4px 0 #e0bf86;font:800 18px 'Baloo Bhaijaan 2',system-ui;padding:10px 18px;color:#13275a;cursor:pointer}
+#sayPg .pr{margin:10px 0 6px;font-weight:800;font-size:18px}#sayPg .tr{height:12px;border-radius:99px;background:#eadcbf;overflow:hidden}#sayPg .tr div{height:100%;background:linear-gradient(90deg,#12a594,#2cc2ae);border-radius:99px}
+#sayPg .fl{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;align-items:center}#sayPg .fl button{border:0;border-radius:999px;padding:9px 16px;font:800 16px 'Baloo Bhaijaan 2',system-ui;background:#fff;color:#13275a;box-shadow:0 3px 0 #e0bf86;cursor:pointer}
+#sayPg .fl button.on{background:#13275a;color:#fff;box-shadow:0 3px 0 #000}#sayPg .fl input{flex:1;min-width:140px;border:2px solid #e0bf86;border-radius:999px;padding:9px 16px;font:700 16px 'Baloo Bhaijaan 2',system-ui;background:#fff}
+#sayPg .card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;border-radius:30px;box-shadow:0 8px 0 #e0bf86;padding:20px;min-height:0;overflow:auto}
+#sayPg .tag{font-size:15px;font-weight:800;opacity:.7}#sayPg .t{font-size:clamp(28px,6vw,52px);font-weight:800;line-height:1.5;text-align:center}
+#sayPg .ok{background:#e3f7ea;color:#1f7a45;border-radius:999px;padding:4px 14px;font-weight:800}
+#sayPg .row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+#sayPg .rec{border:0;border-radius:999px;padding:18px 40px;font:800 26px 'Baloo Bhaijaan 2',system-ui;background:#ff3b5c;color:#fff;box-shadow:0 6px 0 #b8203c;cursor:pointer}
+#sayPg .pl{border:0;border-radius:999px;padding:16px 28px;font:800 22px 'Baloo Bhaijaan 2',system-ui;background:#12a594;color:#fff;box-shadow:0 6px 0 #075d58;cursor:pointer}
+#sayPg .del{border:0;background:none;font:700 15px 'Baloo Bhaijaan 2',system-ui;color:#9a6;cursor:pointer;text-decoration:underline;color:#8a6a3a}
+#sayPg .nav{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}#sayPg .nav button{border:0;border-radius:999px;padding:14px 26px;font:800 20px 'Baloo Bhaijaan 2',system-ui;background:#fff;color:#13275a;box-shadow:0 4px 0 #e0bf86;cursor:pointer}#sayPg .nav button[disabled]{opacity:.35}
+#sayPg .nav span{font-weight:800;opacity:.7}</style>
+<div class="top"><h2>🎤 سجّلي صوتك</h2><button class="x" id="sayX">✕ إغلاق</button></div>
+<div class="pr" id="sayPr"></div><div class="tr"><div id="sayBar"></div></div>
+<div class="fl"><button data-f="todo">الناقص</button><button data-f="done">اللي سجّلته</button><button data-f="all">الكل</button><input id="sayS" type="search" placeholder="🔍 ابحثي عن جملة"></div>
+<div class="card" id="sayC"></div>
+<div class="nav"><button id="sayN">التالي ⬅️</button><span id="sayP"></span><button id="sayB">➡️ السابق</button></div>`;
+  document.body.appendChild(o);
+  $("sayX").onclick=()=>{o.style.display="none";if(sayA)sayA.pause();if(location.hash==="#say")history.replaceState(null,"",location.pathname+location.search)};
+  o.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{sayF=b.dataset.f;sayI=0;sayDraw()});
+  $("sayS").oninput=e=>{sayQ=e.target.value.trim();sayI=0;sayDraw()};
+  $("sayN").onclick=()=>{sayI++;sayDraw()};$("sayB").onclick=()=>{sayI--;sayDraw()}}
+  o.style.display="flex";sayDraw()}
+const sayOV=()=>{const Q=ownQ()||{};return (Q.ov||{})["v:em"]||{}};
+async function sayDraw(){const C=$("sayC");document.querySelectorAll("#sayPg [data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===sayF));
+  if(!NAJMA.hasKey()||typeof FID==="undefined"||!FID){C.innerHTML='<div class="t" style="font-size:24px">🔑 افتحي صفحة الوالدين برمز العائلة أولًا</div>';return}
+  if(!sayL){C.innerHTML='<div class="t">⏳</div>';try{sayL=await (await fetch("voice/em/lines.json",{cache:"no-store"})).json()}catch(e){sayL=[]}}
+  const OV=sayOV(),n=sayL.filter(x=>OV[x.t]).length;$("sayPr").textContent=`سجّلتِ ${AD(n)} من ${AD(sayL.length)} جملة`;$("sayBar").style.width=(n/Math.max(1,sayL.length)*100)+"%";
+  const L=sayL.filter(x=>(sayF==="all"||(sayF==="done")===!!OV[x.t])&&(!sayQ||x.t.includes(sayQ)));
+  if(!L.length){C.innerHTML=`<div class="t" style="font-size:28px">${sayF==="todo"&&!sayQ?"🎉 سجّلتِ كل الجمل!":"ما في جمل هني"}</div>`;$("sayP").textContent="";$("sayN").disabled=$("sayB").disabled=true;return}
+  sayI=Math.max(0,Math.min(sayI,L.length-1));const x=L[sayI],has=!!OV[x.t];
+  $("sayP").textContent=`${AD(sayI+1)} / ${AD(L.length)}`;$("sayN").disabled=sayI>=L.length-1;$("sayB").disabled=sayI<=0;
+  C.innerHTML=`<div class="tag">📍 ${esc(x.w)}${x.g==="f"?" · 👧 للبنات":x.g==="m"?" · 👦 للأولاد":""}</div><div class="t">${esc(x.t)}</div>${has?'<div class="ok">✓ مسجّل بصوتك</div>':""}
+    <div class="row"><button class="rec" id="sayR">${has?"🎤 سجّلي من جديد":"🎤 سجّلي"}</button>${has?'<button class="pl" id="sayM">▶️ اسمعي</button>':""}</div>${has?'<button class="del" id="sayD">حذف التسجيل</button>':""}`;
+  $("sayR").onclick=e=>qRecord(e.target,async u=>{const QQ=qSec();QQ.ov=QQ.ov||{};QQ.ov["v:em"]=QQ.ov["v:em"]||{};QQ.ov["v:em"][x.t]=u.enc;qPlain["vem"+x.t]=u.url;
+      if(sayA)sayA.pause();sayA=new Audio(u.url);sayA.play().catch(()=>{});
+      /* saved: next sentence (in "الناقص" this one leaves the list, so the same number is the next one) */
+      setTimeout(()=>{if(sayF!=="todo")sayI++;sayDraw()},1200)},x.t);
+  const m=$("sayM");if(m)m.onclick=async()=>{const u=await qDec("vem"+x.t,OV[x.t]);if(u){if(sayA)sayA.pause();sayA=new Audio(u);sayA.play().catch(()=>{})}};
+  const d=$("sayD");if(d)d.onclick=()=>{if(!confirm("حذف تسجيلك لهذه الجملة؟"))return;const QQ=qSec();if(QQ.ov&&QQ.ov["v:em"])delete QQ.ov["v:em"][x.t];delete qPlain["vem"+x.t];saveS();sayDraw()}}
+/* the one big entry: a button in the top menu, and parent.html#say opens it straight away */
+{const nv=document.querySelector("nav");if(nv){const b=document.createElement("button");b.textContent="🎤 سجّلي صوتك";b.style.cssText="background:#ff3b5c;color:#fff";b.onclick=sayOpen;nv.prepend(b)}}
+if(location.hash==="#say"){let tries=0;const go=()=>{if(typeof FID!=="undefined"&&FID)sayOpen();else if(tries++<360)setTimeout(go,500)};setTimeout(go,800)}
 {const _d=drawSecs;drawSecs=function(){_d();if($("base").classList.contains("on"))drawBase()}}
 if(window.QK){qList();const _dsq=drawSecs;drawSecs=function(){_dsq();qList()}}
 /* cloud: save to config.json in GitHub so every iPad updates by itself */

@@ -64,7 +64,9 @@ html.nfOn main,html[dir=rtl].nfOn main{inset:0 0 0 min(30vw,330px)!important}
 #nf,html[dir=rtl] #nf{left:0!important;right:auto!important;width:min(30vw,330px)!important;padding:calc(96px + env(safe-area-inset-top)) 14px 0 18px!important;gap:12px!important}
 #nfSay>*{border-radius:22px!important;border:3px solid #fffdf5!important;background:linear-gradient(#fffaf0,#fbeacb)!important;color:#13275a!important;box-shadow:0 5px 0 #e0bf86,0 10px 18px rgba(90,55,15,.22)!important;position:relative!important}
 #nfTools{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px 12px!important}
-#nfTools .nfBtn b{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap}
+/* each round tool shows its name under it (user 2026-12-07: kids could not find the games behind plain icons) */
+#nfTools .nfBtn{max-width:clamp(70px,8vw,96px)}#nfTools .nfBtn b{position:static!important;display:block;font-size:clamp(12px,1.25vw,15px)!important;line-height:1.15!important;text-align:center;white-space:normal;color:#13275a!important;text-shadow:0 1px 0 #fffaf0,0 0 6px #fffaf0!important}
+@media (max-height:540px){#nfTools .nfBtn b{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}}
 #nfTools .nfBtn svg{width:clamp(52px,5.6vw,64px)!important;height:clamp(52px,5.6vw,64px)!important;padding:14px!important;background:linear-gradient(#fff9e9,#ffe7b9)!important;border:2px solid #fff9e9!important;box-shadow:0 4px 0 #c9964d,0 7px 15px rgba(123,69,23,.25),inset 0 2px 0 #fff!important;color:#09958f!important;stroke:#09958f!important}
 #nfTools .nfBtn.on svg{background:linear-gradient(#0db5a6,#07877e)!important;color:#fff!important;stroke:#fff!important;box-shadow:0 4px 0 #075d58,0 7px 15px rgba(7,93,88,.25)!important}
 #nfFal{margin-top:auto!important;width:min(28vw,310px)!important;max-height:52vh!important}

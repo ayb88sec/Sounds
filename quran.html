@@ -350,9 +350,9 @@ if(N)fetch("audio/qp/index.json").then(r=>r.json()).then(L=>{if(!L.includes(N))r
 const jobs=Object.keys(QIMG).filter(k=>!N||k.startsWith(N+":")).map(k=>NAJMA.decrypt(QIMG[k]).then(u=>PH[k]=u).catch(()=>{}));
 if(jobs.length)Promise.all(jobs).then(()=>{if(N&&(tab==="story"||tab==="learn"))draw();else if(!N)hub()});
 </script>
-<script src="extras.js?v=10"></script>
+<script src="extras.js?v=11"></script>
 <script src="hint.js?v=1"></script>
-<script src="frame.js"></script><script>NajmaFrame({tools:[{el:".nx-reset",icon:"again"}]});</script>
+<script src="frame.js?v=20"></script><script>NajmaFrame({tools:[{el:".nx-reset",icon:"again"}]});</script>
 <style>
 html.v2 .node .c{background:#fffaf0!important;color:#7d4a1c!important;border:4px solid #f1d9ae!important;font-weight:800}
 html.v2 .node.done .c{background:#1f9163!important;color:#fff!important;border-color:#fff!important}

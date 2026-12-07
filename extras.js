@@ -31,5 +31,5 @@
     let ht=null;const stop=()=>{clearTimeout(ht);ht=null;r.style.opacity=""};
     r.onclick=e=>{e.preventDefault();r.textContent=AR()?"👆 للوالدين: اضغطوا مطوّلًا":"👆 Grown-ups: press and hold";setTimeout(()=>{r.textContent=labF()},2500)};
     r.addEventListener("pointerdown",()=>{r.style.opacity=".55";ht=setTimeout(()=>{stop();if(confirm(AR()?"مسح كل نجوم هذا الدرس؟ لا يمكن التراجع.":"Clear all the stars in this lesson? This cannot be undone.")){try{window.NAJMA_RESET()}catch(e){}location.reload()}},3000)});
-    ["pointerup","pointerleave","pointercancel"].forEach(x=>r.addEventListener(x,stop));void armed}}
+    ["pointerup","pointerleave","pointercancel"].forEach(x=>r.addEventListener(x,stop));void armed}
 })();

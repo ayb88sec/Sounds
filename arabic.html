@@ -485,8 +485,8 @@ window.NAJMA_HAS_ROCKET=true;
 window.NAJMA_PROGRESS=()=>({done:0,total:TOTAL});
 window.NAJMA_RESET=()=>localStorage.removeItem("arDone");
 </script>
-<script src="extras.js?v=10"></script>
-<script src="frame.js"></script><script>NajmaFrame({say:"#say",tools:[]});</script>
+<script src="extras.js?v=11"></script>
+<script src="frame.js?v=20"></script><script>NajmaFrame({say:"#say",tools:[]});</script>
 <style>
 /* ===== حروفي v3: the approved mockup (user 2026-12-06 "ok do that change", card flips instead of scrolling) ===== */
 html.h3 main{container-type:size}
@@ -563,6 +563,13 @@ html.h3 .h3row .h3btn{height:min(8.4vh,9cqw);font-size:min(3.2vh,2.2vw)}
 #h3win .st{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 auto 2.2vh;padding:6px 20px;border-radius:999px;background:#fff4d2;width:max-content;max-width:100%;font-weight:800;font-size:min(3vh,2.4vw)}
 #h3win .st img{width:min(9vh,7vw)}
 #h3win .h3row .h3btn{height:min(9vh,9cqw)}
+/* letter friends (GPT pictures, approved 2026-12-07): a soft shadow until the letter is learned, then full colour */
+html.h3 #grid .tile b,html.h3 #grid .tile small{position:relative;z-index:1}
+html.h3 #grid .tile .fr{position:absolute;left:-17%;bottom:-13%;width:54%;height:54%;object-fit:contain;pointer-events:none;filter:brightness(0);opacity:.17;transition:filter .5s,opacity .5s,transform .5s}
+html.h3 #grid .tile.done .fr{filter:drop-shadow(0 2px 2px rgba(80,50,10,.35));opacity:1}
+html.h3 #grid .tile.frpop .fr{animation:frpop .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes frpop{0%{transform:scale(.4) rotate(-12deg)}100%{transform:none}}
+html.h3 #letterModal .word .emo img{display:block;width:min(24vh,15vw);height:min(24vh,15vw);object-fit:contain;filter:drop-shadow(0 6px 6px rgba(80,50,10,.3))}
 @keyframes h3pop{from{transform:scale(.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){html.h3 .tile.h3next{animation:none!important}#h3win .w{animation:none}html.h3 #letterModal .lcA,html.h3 #letterModal .lcB{transition:none}}
 </style>
@@ -581,6 +588,9 @@ html.h3 .h3row .h3btn{height:min(8.4vh,9cqw);font-size:min(3.2vh,2.2vw)}
   ARST=PAGES;window.ARST=PAGES;
   /* the old map is gone: stop it refreshing (it crashed with the new pages) */
   try{const np=D.querySelector("main .np");if(np)np.remove()}catch(e){}PATH=null;window.PATH=null;
+  /* letter friends: one picture per letter, in the same order as L */
+  const FR=["alif","baa","taa","thaa","jeem","haa","khaa","daal","dhaal","raa","zaay","seen","sheen","saad","daad","taa2","dhaa","ayn","ghayn","faa","qaaf","kaaf","laam","meem","noon","haa2","waaw","yaa"],frSrc=i=>`img/friends/friend-${FR[i]}.webp`;
+  grid.querySelectorAll(".tile").forEach(t=>{const i=+t.dataset.i;if(!FR[i])return;const im=D.createElement("img");im.className="fr";im.src=frSrc(i);im.alt="";im.decoding="async";t.appendChild(im)});
   const main=D.querySelector("main"),stage=D.createElement("div");stage.id="h3stage";
   const gs=grid.closest("section"),ws=wgrid.closest("section");stage.append(gs,ws);
   const nav=D.createElement("div");nav.id="h3pages";stage.prepend(nav);main.appendChild(stage);
@@ -618,7 +628,7 @@ html.h3 .h3row .h3btn{height:min(8.4vh,9cqw);font-size:min(3.2vh,2.2vw)}
   card.querySelectorAll("[data-next]").forEach(b=>b.onclick=e=>{e.stopPropagation();const L8=tiles(),k=L8.findIndex(t=>+t.dataset.i===curLetter),nt=L8[k+1];
     const row=ROWS7.find(r=>r.idx.includes(curLetter));if(row&&row.keys.every(k=>done[k])){lm.classList.remove("show");render();winIfDone();return}
     if(nt){openLetter(+nt.dataset.i,nt)}else{lm.classList.remove("show");render();winIfDone()}});
-  const _ol=openLetter;openLetter=function(i,el){_ol(i,el);orderChips();talk(`${L[i][0]} مثل ${L[i][6]}`)};
+  const _ol=openLetter;openLetter=function(i,el){_ol(i,el);orderChips();{const e=card.querySelector(".word .emo");if(e&&FR[i])e.innerHTML=`<img src="${frSrc(i)}" alt="${L[i][6]}">`}talk(`${L[i][0]} مثل ${L[i][6]}`)};
   /* one row: بَ بِ بُ (short) then بَا بِي بُو (long), right to left */
   function orderChips(){const h=D.getElementById("lHar");if(!h)return;const sh=[],lo=[];h.querySelectorAll(".hcol").forEach(c=>{const [a,b]=c.querySelectorAll("button");if(a)sh.push(a);if(b)lo.push(b)});
     h.innerHTML="";const box=D.createElement("div");box.className="hcol";sh.concat(lo).forEach(x=>box.appendChild(x));h.appendChild(box)}
@@ -634,7 +644,7 @@ html.h3 .h3row .h3btn{height:min(8.4vh,9cqw);font-size:min(3.2vh,2.2vw)}
     win.classList.add("on");const n1=D.getElementById("h3w1");if(n1)n1.onclick=()=>{win.classList.remove("on");render();hello()};win.onclick=e=>{if(e.target===win)win.classList.remove("on")}}
   /* the old group moment is replaced by the page reward */
   window.NajmaLevelUp=function(){};
-  const _md=markDone;markDone=function(ch){_md(ch);render()};
+  const _md=markDone;markDone=function(ch){const was=!!done[ch];_md(ch);render();if(!was){const t=grid.querySelector(`.tile[data-k="${ch}"]`);if(t){t.classList.remove("frpop");void t.offsetWidth;t.classList.add("frpop")}}};
   lm.addEventListener("click",e=>{if(e.target===lm||e.target.hasAttribute("data-close"))setTimeout(()=>{render();winIfDone()},60)});
   render();hello();
 })();

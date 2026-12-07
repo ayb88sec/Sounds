@@ -65,7 +65,7 @@ body{background:linear-gradient(160deg,#22c7b8,#4f8bff 50%,#a66bff)}
   <div class="opts" id="mOpts"></div><div class="score" id="mScore"></div>
 </div></div>
 
-<script src="writepad.js"></script><script src="frame.js"></script>
+<script src="writepad.js"></script><script src="frame.js?v=20"></script>
 <script src="kit.js?v=9"></script>
 <script src="round.js?v=2"></script>
 <script>
@@ -139,7 +139,7 @@ document.getElementById("mHear").onclick=()=>say(mW[0]);
 window.NAJMA_PROGRESS=()=>({done:ALLW.filter(w=>prog.d[w[0]]).length,total:ALLW.length});
 window.NAJMA_RESET=()=>localStorage.removeItem("cvcDone");
 </script>
-<script src="extras.js?v=10"></script>
+<script src="extras.js?v=11"></script>
 <script>
 NajmaFrame({say:"#say",tools:[{el:'#tabs [data-p="learn"]',icon:"cards",label:"Words",tab:1},{el:'#tabs [data-p="blend"]',icon:"sound",label:"Blend",tab:1},{el:'#tabs [data-p="bme"]',icon:"mix",label:"B · M · E",tab:1},{el:'#tabs [data-p="write"]',icon:"write",label:"Write",tab:1},{el:".nx-reset",icon:"again"}]});
 </script>
