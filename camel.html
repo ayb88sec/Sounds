@@ -17,8 +17,7 @@
 :root{--ink:#3a2408;--ease-b:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink);background:#f6d59a}
-#world{position:fixed;inset:0;background:url(img/approved/bg-lesson-name.webp) center bottom/cover;touch-action:none;overflow:hidden}
-#world::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(rgba(240,196,120,0),#eebd72 60%);pointer-events:none}
+#world{position:fixed;inset:0;background:#f0b75e url(img/games/camel-bg.webp) center top/cover;touch-action:none;overflow:hidden}
 .deco{position:absolute;bottom:4%;pointer-events:none;opacity:.95;filter:drop-shadow(0 8px 6px rgba(120,70,10,.18))}
 .deco.l{left:-2%;width:min(26vw,34vh)}.deco.r{right:-3%;width:min(22vw,30vh);transform:scaleX(-1)}
 /* top bar */
@@ -123,7 +122,12 @@ const setT=x=>{tx=Math.min(Math.max(x,CWd/2),SWd-CWd/2)};
 W.addEventListener("pointerdown",e=>{if(!run)return;try{W.setPointerCapture(e.pointerId)}catch(_){}setT(e.clientX)});
 W.addEventListener("pointermove",e=>{if(run&&(e.buttons||e.pointerType==="touch"))setT(e.clientX)});
 addEventListener("keydown",e=>{if(!run)return;if(e.key==="ArrowLeft")setT(tx-SWd*.12);if(e.key==="ArrowRight")setT(tx+SWd*.12)});
-function anim(cls){BODY.classList.remove("munch","no","dance");void BODY.offsetWidth;BODY.classList.add(cls);setTimeout(()=>{BODY.classList.remove(cls);place()},cls==="dance"?1850:520)}
+/* faces (approved art 2026-12-07, games-art-upgrade): chewing when it eats, a funny "no thank you" when it refuses */
+const FACE=CM.querySelector(".face img"),FACES={munch:"img/games/camel-eat.webp",no:"img/games/camel-no.webp",dance:"img/games/camel-eat.webp"};let faceT=null;
+Object.values(FACES).forEach(u=>{const i=new Image();i.src=u});
+function anim(cls){BODY.classList.remove("munch","no","dance");void BODY.offsetWidth;BODY.classList.add(cls);
+  clearTimeout(faceT);FACE.src=FACES[cls]||"img/x/bcamel.webp";faceT=setTimeout(()=>{FACE.src="img/x/bcamel.webp"},cls==="no"?750:cls==="munch"?600:1850);
+  setTimeout(()=>{BODY.classList.remove(cls);place()},cls==="dance"?1850:520)}
 let bubT;function bubble(t,ms=1100){BUB.textContent=t;BUB.classList.add("on");clearTimeout(bubT);bubT=setTimeout(()=>BUB.classList.remove("on"),ms)}
 /* ---------- game state ---------- */
 let L=0,want=null,got=0,run=false,foods=[],spawnT=0,last=0,miss=0,stars=0,usedWant=[];

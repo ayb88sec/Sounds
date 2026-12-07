@@ -29,8 +29,10 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 #ttl{margin-inline:auto;padding:4px 24px;border-radius:999px;background:rgba(255,251,240,.94);border:3px solid #fff;box-shadow:0 5px 0 rgba(168,105,44,.4);font-weight:800;font-size:26px}
 #ttl+i{width:56px;flex:0 0 auto}
 /* the track */
-#track{position:absolute;left:0;right:0;top:30px;height:372px;border-radius:30px;overflow:hidden;
-  background:linear-gradient(#5f6670,#4b5159);border:8px solid #fff;box-shadow:0 0 0 6px #e8590c,0 14px 24px rgba(30,40,20,.35)}
+/* approved art 2026-12-07 (games-art-upgrade): asphalt road, red-and-white kerbs as the top and bottom edges; lanes and lines stay live */
+#track{position:absolute;left:0;right:0;top:22px;height:388px;border-radius:22px;overflow:hidden;border:solid transparent;border-width:16px 8px;
+  background:url(img/games/race-kerb.webp) 0 -4px/auto 24px repeat-x border-box,url(img/games/race-kerb.webp) 0 calc(100% + 4px)/auto 24px repeat-x border-box,#4b5159 url(img/games/race-road.webp) 0 0/auto 100% repeat padding-box;
+  box-shadow:0 14px 24px rgba(30,40,20,.35)}
 #track .lane{position:absolute;left:0;right:0;height:89px}
 #track .lane.dash::before{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 44px,transparent 44px 80px);opacity:.75}
 #track .lane.me{background:linear-gradient(90deg,rgba(255,212,59,.0),rgba(255,212,59,.22) 50%,rgba(255,212,59,0))}
@@ -41,12 +43,15 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 .car{position:absolute;left:0;width:132px;height:88px;will-change:transform;z-index:3}
 .car .body{position:absolute;inset:0;z-index:2}
 .car .body img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 5px rgba(0,0,0,.35))}
-.car .w{position:absolute;z-index:3;border-radius:50%;background:radial-gradient(circle,#d0d4da 0 22%,#3a3f47 23% 30%,#22262c 31% 62%,#111 63%);
+.car .w,.cp .w{position:absolute;z-index:3;border-radius:50%;background:radial-gradient(circle,#d0d4da 0 22%,#3a3f47 23% 30%,#22262c 31% 62%,#111 63%);
   animation:spin var(--sp,0s) linear infinite}
-.car .w::before,.car .w::after{content:"";position:absolute;left:46%;top:14%;width:8%;height:72%;background:#9aa1ab;border-radius:3px}
-.car .w::after{transform:rotate(90deg)}
-.car .w1{left:56.5%;top:69%;width:17%;height:25.5%}
-.car .w2{left:86%;top:65%;width:12%;height:20%}
+.car .w::before,.car .w::after,.cp .w::before,.cp .w::after{content:"";position:absolute;left:46%;top:14%;width:8%;height:72%;background:#9aa1ab;border-radius:3px}
+.car .w::after,.cp .w::after{transform:rotate(90deg)}
+.car .w1,.cp .w1{left:56.5%;top:69%;width:17%;height:25.5%}
+.car .w2,.cp .w2{left:86%;top:65%;width:12%;height:20%}
+/* a car picture with its wheels, for menus and the podium (the car pictures have empty wheel arches) */
+.cp{position:relative;display:inline-block;aspect-ratio:3/2;height:100%;max-width:100%}
+.cp img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;margin:0!important}
 @keyframes spin{to{transform:rotate(-360deg)}}
 .car .tag{position:absolute;right:22%;top:-12px;z-index:4;line-height:1.5;background:#ffd43b;border:3px solid #fff;border-radius:999px;padding:0 10px;font-weight:800;font-size:18px;box-shadow:0 3px 0 #c99700}
 .car.boost .body{animation:boost .6s var(--ease-o)}
@@ -109,14 +114,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 .pick{display:flex;gap:clamp(8px,2vw,18px);flex-wrap:wrap;justify-content:center}
 .pick button{all:unset;cursor:pointer;width:clamp(110px,16vw,150px);height:clamp(80px,17vh,120px);border-radius:24px;background:#fff;border:4px solid #f1dcb2;box-shadow:0 6px 0 #e0bf86;display:grid;place-items:center;transition:transform .15s}
 .pick button:hover,.pick button:active{transform:translateY(-4px) scale(1.05);border-color:#ffd43b}
-.pick img{width:88%;height:88%;object-fit:contain}
-.podium{display:flex;align-items:flex-end;gap:8px}
-.podium div{display:flex;flex-direction:column;align-items:center}
-.podium img{width:clamp(80px,13vw,130px);animation:pop .5s var(--ease-b) backwards}
-.podium b{display:grid;place-items:center;width:clamp(90px,14vw,140px);border-radius:14px 14px 0 0;color:#fff;font-size:clamp(26px,5vh,40px);font-weight:800;border:3px solid #fff}
-.podium .p1 b{height:clamp(70px,13vh,110px);background:linear-gradient(#ffd43b,#f08c00)}
-.podium .p2 b{height:clamp(50px,9vh,80px);background:linear-gradient(#ced4da,#868e96)}
-.podium .p3 b{height:clamp(36px,6vh,58px);background:linear-gradient(#ffa94d,#c2410c)}
+.pick .cp{height:auto;width:88%}
+/* approved podium picture: step tops at 44% (silver, left), 24% (gold, middle), 59% (bronze, right); the numbers are live */
+.podium{position:relative;width:min(76vw,420px,40vh*1.5);aspect-ratio:3/2;margin-top:clamp(34px,9vh,76px);background:url(img/games/race-podium.webp) center/100% 100% no-repeat}
+.podium>div{position:absolute;width:28%;display:flex;flex-direction:column;align-items:center;transform:translateY(calc(-100% + 6px))}
+.podium>.p2{left:6%;top:44%}.podium>.p1{left:35.5%;top:24%}.podium>.p3{left:65.5%;top:59%}
+.podium .cp{height:auto;width:92%;animation:pop .5s var(--ease-b) backwards}
+.podium>b{position:absolute;width:28%;text-align:center;color:#fff;font-size:clamp(24px,4.6vh,38px);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 8px rgba(0,0,0,.2)}
+.podium>b.p2{left:6%;top:58%}.podium>b.p1{left:35.5%;top:42%}.podium>b.p3{left:65.5%;top:71%}
 #card .stars{display:flex;gap:8px}#card .stars img{width:clamp(40px,7vh,64px);animation:pop .5s var(--ease-b) backwards}
 #card .stars img:nth-child(2){animation-delay:.15s}#card .stars img:nth-child(3){animation-delay:.3s}
 #card .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -126,8 +131,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 .modes{display:flex;gap:clamp(8px,2vw,16px);flex-wrap:wrap;justify-content:center}
 .modes button{all:unset;cursor:pointer;width:clamp(140px,19vw,190px);padding:12px 8px 14px;border-radius:26px;background:#fff;border:4px solid #f1dcb2;box-shadow:0 6px 0 #e0bf86;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
 .modes button:active,.modes button:hover{transform:translateY(-4px);border-color:#ffd43b}
-.modes .mi{display:flex;justify-content:center;height:clamp(60px,12vh,86px)}.modes .mi img{height:100%;width:auto}
-.modes .mi.two img{height:80%}.modes .mi.two img+img{margin-inline-start:-26%;margin-top:14%}
+.modes .mi{display:flex;justify-content:center;height:clamp(60px,12vh,86px)}
+.modes .mi.two .cp{height:80%}.modes .mi.two .cp+.cp{margin-inline-start:-26%;margin-top:14%}
 .modes b{font-size:clamp(20px,3.4vh,26px)}.modes small{font-size:clamp(13px,2.1vh,16px);font-weight:800;color:#7a5520}
 .pick button.taken{opacity:.25;pointer-events:none}
 .lobby{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;min-height:clamp(90px,18vh,140px);align-items:center}
@@ -161,7 +166,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",sy
 const $=s=>document.querySelector(s),ST=$("#stage"),TR=$("#track"),QW=$("#qwrap");
 const ME=(window.NAJMA&&NAJMA.me)||{},BOY=ME.gender==="m",g=(b,gl)=>BOY?b:gl;
 const AD=x=>String(x).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
-const IMG=n=>`img/x/${n}.webp`,rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const IMG=n=>`img/x/${n}.webp`,CP=(n,st="")=>`<span class="cp"${st?` style="${st}"`:""}><img src="${IMG(n)}" alt=""><i class="w w1"></i><i class="w w2"></i></span>`,rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 const CARS=["car1","car2","car3","car4"],CNAME=["الحمرا","الصفرا","الزرقا","البنفسجية"];
 const PICS=["apple","banana","strawberry","orange","duck","chick","cat","dog","grapes","watermelon"];
@@ -228,7 +233,7 @@ function arrived(c){if(done)return;done=true;humans().forEach(h=>h.panel&&h.pane
   try{const k="najT:stars",s=JSON.parse(localStorage.getItem(k)||"0");localStorage.setItem(k,JSON.stringify(s+stars));localStorage.setItem("play_race",JSON.stringify({1:1}))}catch(e){}
   const title=MODE==="solo"?g("فزت! أنت الأول!","فزتي! انتي الأولى!"):MODE==="duo"?`السيارة ${CNAME[c.car]} فازت!`:meWon?g("فزت! أنت الأول!","فزتي! انتي الأولى!"):`🥇 ${esc(c.tag)}`;
   say(MODE==="duo"?"عفيه عليكم الثنين":title);
-  setTimeout(()=>{const rest=R.filter(x=>x!==c).sort((a,b)=>b.p-a.p),pod=(x,n,cls,dl)=>x?`<div class="${cls}"><img src="${IMG(CARS[x.car])}" alt="" style="animation-delay:${dl}s">${x.tag?`<small>${esc(x.tag)}</small>`:""}<b>${n}</b></div>`:"";
+  setTimeout(()=>{const rest=R.filter(x=>x!==c).sort((a,b)=>b.p-a.p),pod=(x,n,cls,dl)=>(x?`<div class="${cls}">${x.tag?`<small>${esc(x.tag)}</small>`:""}${CP(CARS[x.car],`animation-delay:${dl}s`)}</div>`:"")+`<b class="${cls}">${n}</b>`;
     card(`<h1>${title} 🏆</h1>${MODE!=="solo"?`<p>${MODE==="duo"?"سباق حلو! عفيه عليكم الثنين":meWon?"سباق حلو!":"سباق حلو! المرة الياية دورك!"}</p>`:""}
       <div class="podium">${pod(rest[0],"٢","p2",0)}${pod(c,"١","p1",.2)}${pod(rest[1],"٣","p3",.1)}</div>
       <div class="stars">${'<img src="img/approved/reward-star.webp" alt="نجمة">'.repeat(stars)}</div>`,
@@ -237,15 +242,15 @@ function arrived(c){if(done)return;done=true;humans().forEach(h=>h.panel&&h.pane
 const CARD=$("#card"),BOX=CARD.querySelector(".box");
 function card(html,btns){BOX.innerHTML=html+(btns.length?`<div class="row">${btns.map((b,i)=>`<button class="rbtn ${b.alt?"alt":""}" data-i="${i}">${b.t}</button>`).join("")}</div>`:"");
   BOX.querySelectorAll(".rbtn").forEach(el=>el.onclick=()=>{sTap();btns[el.dataset.i].go()});CARD.classList.add("on");BOX.style.animation="none";void BOX.offsetWidth;BOX.style.animation=""}
-function pickCar(title,taken,then){card(`<h1>${title}</h1><div class="pick">${CARS.map((c,i)=>`<button data-c="${i}" ${i===taken?'class="taken" disabled':""} aria-label="السيارة ${CNAME[i]}"><img src="${IMG(c)}" alt=""></button>`).join("")}</div>`,[{t:"‹ رجوع",alt:1,go:start}]);
+function pickCar(title,taken,then){card(`<h1>${title}</h1><div class="pick">${CARS.map((c,i)=>`<button data-c="${i}" ${i===taken?'class="taken" disabled':""} aria-label="السيارة ${CNAME[i]}">${CP(c)}</button>`).join("")}</div>`,[{t:"‹ رجوع",alt:1,go:start}]);
   BOX.querySelectorAll(".pick button:not(.taken)").forEach(b=>b.onclick=()=>{sTap();unlock();then(+b.dataset.c)})}
 /* first screen: how to play */
 function start(){run=false;done=true;if(net)net.leave();MODE="solo";
   card(`<h1>سباق السيارات</h1><p>${g("كل ما تجاوب صح، سيارتك تطير!","كل ما تجاوبين صح، سيارتج تطير!")}</p>
     <div class="modes">
-      <button data-m="solo"><span class="mi"><img src="${IMG("car3")}" alt=""></span><b>وحدي</b></button>
-      <button data-m="duo"><span class="mi two"><img src="${IMG("car1")}" alt=""><img src="${IMG("car2")}" alt=""></span><b>اثنين هني</b><small>على نفس الآيباد</small></button>
-      <button data-m="net"><span class="mi two"><img src="${IMG("car4")}" alt=""><img src="${IMG("car3")}" alt=""></span><b>مع العيلة</b><small>كل واحد من آيباده 📶</small></button>
+      <button data-m="solo"><span class="mi">${CP("car3")}</span><b>وحدي</b></button>
+      <button data-m="duo"><span class="mi two">${CP("car1")}${CP("car2")}</span><b>اثنين هني</b><small>على نفس الآيباد</small></button>
+      <button data-m="net"><span class="mi two">${CP("car4")}${CP("car3")}</span><b>مع العيلة</b><small>كل واحد من آيباده 📶</small></button>
     </div>`,[]);
   BOX.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>{sTap();unlock();const m=b.dataset.m;
     if(m==="solo")pickCar(g("اختار سيارتك!","اختاري سيارتج!"),-1,ci=>{MODE="solo";race([0,1,2,3].map(i=>i===ci?{kind:"me",car:i,tag:"أنا"}:{kind:"ai",car:i}))});
@@ -277,7 +282,7 @@ function Net(room,meId,onMsg){const U=`${SUPA.url.replace(/^http/,"ws")}/realtim
 function onNet(ev,p){if(fam.kids&&!fam.kids.has(String(p.from)))return;/* only our own family */
   const nm=String(p.name||"").slice(0,24);
   if(ev==="here"){peers[p.from]={id:p.from,name:nm,car:+p.car||0,at:Date.now(),busy:!!p.busy};if(LOB)drawLobby();return}
-  if(ev==="invite"&&p.to===fam.me.id&&LOB){sDing();card(`<h1>🏁 ${esc(nm)}</h1><div class="pick"><button disabled class="taken" style="opacity:1"><img src="${IMG(CARS[+p.car||0])}" alt=""></button></div><p>سباق؟ 🏁</p>`,
+  if(ev==="invite"&&p.to===fam.me.id&&LOB){sDing();card(`<h1>🏁 ${esc(nm)}</h1><div class="pick"><button disabled class="taken" style="opacity:1">${CP(CARS[+p.car||0])}</button></div><p>سباق؟ 🏁</p>`,
       [{t:"يلا! ▶",go:()=>{let c=myCar;if(c===(+p.car||0))c=(c+1)%4;myCar=c;net.send("accept",{to:p.from,car:c,name:fam.me.name});goNet({id:p.from,name:nm,car:+p.car||0})}},{t:"مب الحين",alt:1,go:()=>{net.send("no",{to:p.from});drawLobby(true)}}]);return}
   if(ev==="accept"&&p.to===fam.me.id&&inviteTo===p.from){goNet({id:p.from,name:nm,car:+p.car||0});return}
   if(ev==="no"&&p.to===fam.me.id&&inviteTo===p.from){inviteTo=null;drawLobby(true);return}
