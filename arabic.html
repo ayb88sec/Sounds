@@ -287,7 +287,8 @@ async function playLong(key,text,rate){if(muted)return;if(fileFor(key))return pl
   {let v=null;try{v=NAJMA.voiceURL("long",text,LV,LVS)}catch(e){}if(v&&(v.pick==="f"||v.pick==="m")&&v.clip)return say(v.clip);if(v&&v.mine)return say(v.mine)}
   if(LM[text]){try{say(await NAJMA.decrypt(LM[text]));return}catch(e){}}
   {const [ch,lk]=key.split("|"),gi=L.findIndex(x=>x[0]===ch),gk="g"+pad(gi)+"-"+({a:"a",o:"u",i:"i"}[lk]);if(window.SPL&&SPL[gk]){try{say(SPL[gk]);return}catch(e){}}}
-  const c=LV[text],g=(window.NAJMA&&NAJMA.me&&NAJMA.me.gender)==="m"?"m":"f",f=c&&(c[g]||c.f);
+  /* the computer Fatima/Hamdan clips are no longer played (user 2026-12-07: their Arabic was wrong); record the long sounds on parent.html#say */
+  const f=null;
   if(!f)return play(key,text,rate);try{if(hasTTS)speechSynthesis.cancel();if(curAudio)curAudio.pause();curAudio=new Audio("voice/long/"+f);curAudio.play()}catch(e){}}
 function play(key,text,rate){
   if(muted)return;
