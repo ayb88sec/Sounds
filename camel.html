@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>نجمة · الجمل جوعان</title>
+<script src="supa.js"></script>
+<script src="profile.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-n.png"><link rel="icon" href="icon-n.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap">
+<!-- الجمل جوعان (user 2026-12-07: "actual games like kids apps"; she picked this one).
+     A catching game for ages 4-7: the camel wants a food (picture + number); the child slides the camel to catch it.
+     Teaches counting and telling foods apart (level 5: any fruit, no sweets). No lives, no timer; a wrong food just bounces off.
+     5 levels, each faster; the camel's tummy grows as it eats; a pause card between levels; trophy at the end. -->
+<style>
+:root{--ink:#3a2408;--ease-b:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Baloo Bhaijaan 2",system-ui,sans-serif;color:var(--ink);background:#f6d59a}
+#world{position:fixed;inset:0;background:url(img/approved/bg-lesson-name.webp) center bottom/cover;touch-action:none;overflow:hidden}
+#world::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(rgba(240,196,120,0),#eebd72 60%);pointer-events:none}
+.deco{position:absolute;bottom:4%;pointer-events:none;opacity:.95;filter:drop-shadow(0 8px 6px rgba(120,70,10,.18))}
+.deco.l{left:-2%;width:min(26vw,34vh)}.deco.r{right:-3%;width:min(22vw,30vh);transform:scaleX(-1)}
+/* top bar */
+#top{position:fixed;z-index:20;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
+#top>*{pointer-events:auto}
+.rb{all:unset;cursor:pointer;width:56px;height:56px;border-radius:50%;background:linear-gradient(#fffdf6,#fbe6c0);border:3px solid #fff;box-shadow:0 4px 0 #e0bf86,0 8px 14px rgba(110,70,15,.2);display:grid;place-items:center;font-size:26px;flex:0 0 auto}
+.rb:active{transform:translateY(3px) scale(.95);box-shadow:0 1px 0 #e0bf86}
+#order{margin-inline:auto;display:flex;align-items:center;gap:12px;padding:6px 20px 6px 14px;border-radius:999px;background:rgba(255,251,240,.96);border:4px solid #fff;box-shadow:0 6px 0 rgba(168,105,44,.45),0 12px 20px rgba(80,50,10,.2);font-weight:800;font-size:clamp(20px,3.2vw,30px)}
+#order .want{display:flex;align-items:center;gap:4px}
+#order .want img{height:clamp(44px,7vh,64px);width:auto}
+#order .n{font-size:clamp(30px,5vw,46px);color:#c2410c;min-width:1ch;text-align:center}
+#dots{display:flex;gap:6px}
+#dots i{width:clamp(18px,2.6vw,26px);height:clamp(18px,2.6vw,26px);border-radius:50%;background:#efe1c4;box-shadow:inset 0 2px 3px rgba(0,0,0,.14);transition:transform .3s var(--ease-b)}
+#dots i.on{background:radial-gradient(circle at 35% 35%,#ffe27a,#f5b700);box-shadow:0 0 0 2px #fff,0 2px 4px rgba(150,90,0,.4);transform:scale(1.15)}
+body:not(.go) #order,body:not(.go) #lvl{visibility:hidden}
+#lvl{font-size:18px;font-weight:800;color:#fff;background:#c2410c;border-radius:999px;padding:2px 12px;border:3px solid #fff;white-space:nowrap}
+/* camel */
+#camel{position:absolute;bottom:5%;left:0;width:var(--cw);height:var(--cw);will-change:transform;z-index:5;pointer-events:none}
+#camel .body{width:100%;height:100%;transform-origin:50% 100%;transition:transform .35s var(--ease-b)}
+#camel img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(90,50,10,.28))}
+#camel .face{position:absolute;inset:0;transform-origin:50% 100%}
+#camel.flip .face{transform:scaleX(-1)}
+#camel .body.munch{animation:munch .32s ease}
+@keyframes munch{30%{transform:var(--belly) scaleY(.9) scaleX(1.06)}70%{transform:var(--belly) scaleY(1.05)}}
+#camel .body.no{animation:no .5s ease}
+@keyframes no{20%,60%{transform:var(--belly) rotate(-5deg)}40%,80%{transform:var(--belly) rotate(5deg)}}
+#camel .body.dance{animation:dance .6s ease-in-out 3}
+@keyframes dance{25%{transform:var(--belly) translateY(-14%) rotate(-6deg)}75%{transform:var(--belly) translateY(-14%) rotate(6deg)}}
+#camel .shadow{position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:rgba(110,60,10,.25);filter:blur(3px);z-index:-1}
+#bub{position:absolute;bottom:100%;left:50%;transform:translate(-50%,0) scale(0);transform-origin:50% 100%;background:#fff;border-radius:22px;padding:4px 16px;font-weight:800;font-size:clamp(20px,3vw,28px);white-space:nowrap;box-shadow:0 4px 0 rgba(168,105,44,.3);transition:transform .25s var(--ease-b)}
+#bub.on{transform:translate(-50%,-8px) scale(1)}
+#bub::after{content:"";position:absolute;top:100%;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff}
+/* falling food */
+.fd{position:absolute;top:0;left:0;width:var(--fw);height:var(--fw);will-change:transform;z-index:4;pointer-events:none}
+.fd img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 5px rgba(90,50,10,.25))}
+.fd.gone{transition:opacity .3s,transform .3s}
+.sp{position:absolute;z-index:8;pointer-events:none;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;animation:sp .7s ease-out forwards}
+@keyframes sp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.yum{position:absolute;z-index:9;pointer-events:none;font-weight:800;font-size:clamp(26px,4vw,40px);color:#fff;-webkit-text-stroke:2px #c2410c;paint-order:stroke;animation:yum .9s ease-out forwards}
+@keyframes yum{0%{transform:translate(-50%,0) scale(.5);opacity:0}25%{transform:translate(-50%,-30px) scale(1.15);opacity:1}100%{transform:translate(-50%,-90px) scale(1);opacity:0}}
+/* cards (start, between levels, end) */
+#card{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(60,35,5,.35);padding:16px}
+#card.on{display:flex}
+#card .box{background:linear-gradient(#fffdf6,#fbe6c0);border:5px solid #fff;border-radius:36px;box-shadow:0 10px 0 #d9b376,0 24px 40px rgba(60,35,5,.35);padding:clamp(14px,3vh,28px) clamp(20px,4vw,44px);text-align:center;max-width:min(92vw,640px);max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,14px);animation:pop .45s var(--ease-b)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#card h1{margin:0;font-size:clamp(30px,6vh,52px);line-height:1.15;color:#c2410c}
+#card p{margin:0;font-size:clamp(18px,3.2vh,26px);font-weight:800;line-height:1.4}
+#card .pic{height:clamp(110px,26vh,220px);width:auto}
+#card .stars{display:flex;gap:8px}#card .stars img{width:clamp(44px,8vh,70px);animation:pop .5s var(--ease-b) backwards}
+#card .stars img:nth-child(2){animation-delay:.15s}#card .stars img:nth-child(3){animation-delay:.3s}
+#card .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.cbtn{all:unset;cursor:pointer;min-height:64px;padding:0 34px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font:800 clamp(24px,4vh,32px)/1 "Baloo Bhaijaan 2",system-ui;color:#fff;background:linear-gradient(#2cc2ae,#0b7f73);border:3px solid #bff2ea;box-shadow:0 6px 0 #075d58,0 10px 18px rgba(7,93,88,.3)}
+.cbtn.alt{background:linear-gradient(#fffdf6,#fbe6c0);color:var(--ink);border-color:#fff;box-shadow:0 6px 0 #e0bf86}
+.cbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #075d58}
+.hint{display:flex;align-items:center;gap:10px;font-size:clamp(17px,2.8vh,22px);font-weight:800;color:#7a5520}
+.hint .hand{font-size:36px;animation:slide 1.6s ease-in-out infinite}
+@keyframes slide{50%{transform:translateX(-40px)}}
+#conf{position:fixed;inset:0;z-index:40;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="world">
+  <img class="deco l" src="img/x/dune.webp" alt="">
+  <img class="deco r" src="img/x/dune.webp" alt="">
+  <div id="camel"><div class="body"><div class="face"><img src="img/x/bcamel.webp" alt="الجمل"></div><div class="shadow"></div></div><div id="bub"></div></div>
+</div>
+<div id="top">
+  <button class="rb" id="home" aria-label="رجوع">‹</button>
+  <div id="order" aria-live="polite"><div class="want"></div><span class="n"></span><div id="dots"></div></div>
+  <span id="lvl"></span>
+</div>
+<div id="card"><div class="box"></div></div>
+<canvas id="conf"></canvas>
+<script>
+(function(){
+const $=s=>document.querySelector(s),W=$("#world"),CM=$("#camel"),BODY=CM.querySelector(".body"),BUB=$("#bub");
+const BOY=((window.NAJMA&&NAJMA.me)||{}).gender==="m",g=(b,gl)=>BOY?b:gl;
+const AD=x=>String(x).replace(/\d/g,c=>"٠١٢٣٤٥٦٧٨٩"[c]);
+const IMG=n=>`img/x/${n}.webp`,rnd=a=>a[Math.floor(Math.random()*a.length)];
+const FRUIT=["dates","banana","apple","mango","grapes","orange"],SWEET=["cookie","donut","icecream","pizza"],VEG=["carrot","broccoli","corn"];
+const NAME={dates:"تمر",banana:"موز",apple:"تفاح",mango:"منقا",grapes:"عنب",orange:"برتقال"};
+/* levels: count wanted, fall speed (share of screen height per second), spawn gap (s), share of the wanted food */
+const LV=[{n:3,v:.17,gap:1.7,p:.7},{n:4,v:.21,gap:1.5,p:.6},{n:5,v:.25,gap:1.3,p:.55},{n:5,v:.29,gap:1.15,p:.5},{n:6,v:.3,gap:1.1,p:.55,fruit:true}];
+/* ---------- sound (no voices: Arabic voice is her own recordings, through emirati.js) ---------- */
+let AC;function tone(f,d,t=0,ty="sine",v=.08,f2){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),q=AC.createGain(),T=AC.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,T);if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+d);q.gain.setValueAtTime(v,T);q.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(q).connect(AC.destination);o.start(T);o.stop(T+d)}catch(e){}}
+const sTap=()=>tone(660,.05,0,"triangle",.05),
+  sMunch=()=>{tone(180,.07,0,"square",.05,120);tone(200,.07,.1,"square",.05,130);tone(880,.12,.2,"triangle",.07,1320)},
+  sNo=()=>{tone(300,.12,0,"sine",.06,220);tone(260,.16,.12,"sine",.05,200)},
+  sDrop=()=>tone(140,.12,0,"sine",.04,90),
+  sLevel=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,i*.1,"triangle",.07));
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-AE";speechSynthesis.speak(u)}catch(e){}}
+/* ---------- layout ---------- */
+let SWd=0,SHt=0,CWd=0,FWd=0;
+function size(){SWd=W.clientWidth;SHt=W.clientHeight;CWd=Math.round(Math.min(SHt*.34,SWd*.42,300));FWd=Math.round(Math.max(64,Math.min(SHt*.13,SWd*.16,120)));
+  W.style.setProperty("--cw",CWd+"px");W.style.setProperty("--fw",FWd+"px");cx=Math.min(Math.max(cx||SWd/2,CWd/2),SWd-CWd/2);tx=cx;place()}
+addEventListener("resize",size);
+/* ---------- the camel follows the finger ---------- */
+let cx=0,tx=0,face=1,belly=1;
+function place(){CM.style.transform=`translateX(${cx-CWd/2}px)`;BODY.style.setProperty("--belly",`scale(${belly})`);if(!BODY.className.match(/munch|no|dance/))BODY.style.transform=`scale(${belly})`}
+const setT=x=>{tx=Math.min(Math.max(x,CWd/2),SWd-CWd/2)};
+W.addEventListener("pointerdown",e=>{if(!run)return;try{W.setPointerCapture(e.pointerId)}catch(_){}setT(e.clientX)});
+W.addEventListener("pointermove",e=>{if(run&&(e.buttons||e.pointerType==="touch"))setT(e.clientX)});
+addEventListener("keydown",e=>{if(!run)return;if(e.key==="ArrowLeft")setT(tx-SWd*.12);if(e.key==="ArrowRight")setT(tx+SWd*.12)});
+function anim(cls){BODY.classList.remove("munch","no","dance");void BODY.offsetWidth;BODY.classList.add(cls);setTimeout(()=>{BODY.classList.remove(cls);place()},cls==="dance"?1850:520)}
+let bubT;function bubble(t,ms=1100){BUB.textContent=t;BUB.classList.add("on");clearTimeout(bubT);bubT=setTimeout(()=>BUB.classList.remove("on"),ms)}
+/* ---------- game state ---------- */
+let L=0,want=null,got=0,run=false,foods=[],spawnT=0,last=0,miss=0,stars=0,usedWant=[];
+function orderBar(){document.body.classList.add("go");const lv=LV[L],w=$("#order .want");
+  w.innerHTML=lv.fruit?FRUIT.slice(0,3).map(f=>`<img src="${IMG(f)}" alt="">`).join(""):`<img src="${IMG(want)}" alt="${NAME[want]}">`;
+  $("#order .n").textContent=AD(lv.n);$("#dots").innerHTML="<i></i>".repeat(lv.n);
+  [...$("#dots").children].forEach((d,i)=>d.classList.toggle("on",i<got));$("#lvl").textContent=AD(L+1)+" / "+AD(LV.length)}
+const isWant=f=>LV[L].fruit?FRUIT.includes(f):f===want;
+function pickFood(){const lv=LV[L];if(Math.random()<lv.p)return lv.fruit?rnd(FRUIT):want;
+  const pool=lv.fruit?SWEET.concat(VEG):L===0?SWEET:SWEET.concat(FRUIT.filter(f=>f!==want));return rnd(pool)}
+function spawn(){const f=pickFood(),d=document.createElement("div");d.className="fd";d.innerHTML=`<img src="${IMG(f)}" alt="">`;W.appendChild(d);
+  const pad=FWd*.6;let x=pad+Math.random()*(SWd-pad*2);
+  /* not right on top of the last one */const pv=foods[foods.length-1];if(pv&&Math.abs(pv.x-x)<FWd)x=(x+SWd/2)%(SWd-pad*2)+pad;
+  foods.push({f,el:d,x,y:-FWd,rot:(Math.random()-.5)*30,spin:(Math.random()-.5)*60,v:LV[L].v*(0.9+Math.random()*.25)})}
+function sparkle(x,y,n=14){const C=["#ffd43b","#ff6b9d","#4dabf7","#69db7c","#ffa94d","#b197fc"];for(let i=0;i<n;i++){const s=document.createElement("div");s.className="sp";const a=i/n*Math.PI*2,r=50+Math.random()*50;
+  s.style.cssText=`left:${x}px;top:${y}px;background:${C[i%6]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;W.appendChild(s);setTimeout(()=>s.remove(),750)}}
+function yum(x,y,t){const s=document.createElement("div");s.className="yum";s.textContent=t;s.style.left=x+"px";s.style.top=y+"px";W.appendChild(s);setTimeout(()=>s.remove(),950)}
+function tick(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  /* camel: glide to the finger, turn to face where it walks */
+  const dx=tx-cx;cx+=dx*Math.min(1,dt*12);if(Math.abs(dx)>4){const nf=dx>0?1:-1;if(nf!==face){face=nf;CM.classList.toggle("flip",face<0)}}place();
+  spawnT-=dt;if(spawnT<=0){spawn();spawnT=LV[L].gap*(0.85+Math.random()*.3)}
+  /* the mouth: the head end of the camel, upper part */
+  const top=SHt-SHt*.05-CWd*belly,mx=cx+face*CWd*.28,my=top+CWd*.2;
+  foods=foods.filter(o=>{o.y+=o.v*SHt*dt;o.rot+=o.spin*dt;o.el.style.transform=`translate(${o.x-FWd/2}px,${o.y-FWd/2}px) rotate(${o.rot}deg)`;
+    const near=Math.abs(o.x-mx)<CWd*.32&&o.y>my-CWd*.18&&o.y<my+CWd*.3;
+    if(near){if(isWant(o.f))eat(o);else refuse(o);return false}
+    if(o.y>SHt+FWd){if(isWant(o.f))sDrop();o.el.remove();return false}return true});
+  requestAnimationFrame(tick)}
+function eat(o){o.el.classList.add("gone");o.el.style.opacity=0;o.el.style.transform+=" scale(.3)";setTimeout(()=>o.el.remove(),300);
+  sMunch();anim("munch");got++;belly=Math.min(1.18,1+got*.03);sparkle(o.x,o.y);yum(o.x,o.y-20,rnd(["يمي!","لذيذ!","😋"]));
+  const d=$("#dots").children[got-1];if(d)d.classList.add("on");
+  if(got>=LV[L].n)levelDone()}
+function refuse(o){miss++;sNo();anim("no");bubble(rnd(["ما أباه!","لا لا!","😝 يع"]));
+  /* bounce it away instead of eating it */const el=o.el,dir=o.x<cx?-1:1;el.classList.add("gone");el.style.transition="transform .55s ease-out,opacity .55s";
+  el.style.transform=`translate(${o.x-FWd/2+dir*SWd*.25}px,${o.y-FWd*2}px) rotate(${dir*120}deg)`;el.style.opacity=0;setTimeout(()=>el.remove(),560)}
+function clearFood(){foods.forEach(o=>o.el.remove());foods=[]}
+/* ---------- screens ---------- */
+const CARD=$("#card"),BOX=CARD.querySelector(".box");
+function card(html,btns){BOX.innerHTML=html+`<div class="row">${btns.map((b,i)=>`<button class="cbtn ${b.alt?"alt":""}" data-i="${i}">${b.t}</button>`).join("")}</div>`;
+  BOX.querySelectorAll(".cbtn").forEach(el=>el.onclick=()=>{sTap();btns[el.dataset.i].go()});CARD.classList.add("on");BOX.style.animation="none";void BOX.offsetWidth;BOX.style.animation=""}
+function chooseWant(){const left=FRUIT.filter(f=>!usedWant.includes(f));want=rnd(left.length?left:FRUIT);usedWant.push(want)}
+function startLevel(){CARD.classList.remove("on");clearFood();got=0;belly=1;place();if(!LV[L].fruit)chooseWant();orderBar();
+  const lv=LV[L];bubble(lv.fruit?"أبا فواكه بس!":`أبا ${NAME[want]}!`,2000);
+  run=true;spawnT=.6;last=performance.now();requestAnimationFrame(tick)}
+function levelDone(){run=false;sLevel();anim("dance");bubble(rnd(["الحمدلله!","شبعت شوي!","😋"]),1800);sparkle(cx,SHt-CWd*.8,22);
+  setTimeout(()=>{clearFood();if(L>=LV.length-1)return finish();
+    const nx=LV[L+1];card(`<img class="pic" src="${IMG("bcamel")}" alt=""><h1>${g("عفيه عليك!","عفيه عليج!")}</h1>
+      <p>${nx.fruit?g("المرة الياية: الفواكه بس، لا تعطيه حلويات!","المرة الياية: الفواكه بس، لا تعطينه حلويات!"):"الجمل بعده جوعان، يبا أكثر!"}</p>`,
+      [{t:"يلا! ▶",go:()=>{L++;startLevel()}}])},1900)}
+function finish(){stars=miss<=2?3:miss<=6?2:1;
+  try{const k="najT:stars",s=JSON.parse(localStorage.getItem(k)||"0");localStorage.setItem(k,JSON.stringify(s+stars));localStorage.setItem("play_camel",JSON.stringify({1:1}))}catch(e){}
+  confetti();say(g("عفيه عليك! الجمل شبعان وفرحان","عفيه عليج! الجمل شبعان وفرحان"));
+  card(`<img class="pic" src="img/approved/reward-trophy.webp" alt="كأس"><h1>الجمل شبعان وفرحان!</h1>
+    <div class="stars">${'<img src="img/approved/reward-star.webp" alt="نجمة">'.repeat(stars)}</div>
+    <p>${g("أكّلته لين شبع، عفيه عليك!","أكّلتيه لين شبع، عفيه عليج!")}</p>`,
+    [{t:"مرة ثانية ↻",go:()=>{L=0;miss=0;usedWant=[];startLevel()}},{t:"ألعاب ثانية",alt:1,go:goBack}])}
+function goBack(){try{speechSynthesis.cancel()}catch(e){}location.href="world.html#c=name"}
+$("#home").onclick=()=>{sTap();goBack()};
+function confetti(){const c=$("#conf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#f5b700","#2f9a57","#2567c9","#e8590c","#d6336c","#7048e8"];
+  const P=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6.3,s:6+Math.random()*8,c:rnd(cols)}));let t=0;
+  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+/* ---------- start ---------- */
+size();
+card(`<img class="pic" src="${IMG("bcamel")}" alt="الجمل"><h1>الجمل جوعان!</h1>
+  <p>${g("حرّك الجمل يمين ويسار، وأكّله اللي يباه بس","حرّكي الجمل يمين ويسار، وأكّليه اللي يباه بس")}</p>
+  <div class="hint"><span class="hand">👆</span>${g("اسحب بصبعك","اسحبي بصبعج")}</div>`,
+  [{t:"يلا نلعب! ▶",go:()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}startLevel()}}]);
+})();
+</script>
+</body>
+</html>
