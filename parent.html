@@ -766,52 +766,72 @@ if(location.hash==="#rec"){let tries=0;const goRec=()=>{const n=document.querySe
 /* 🎤 سجّلي صوتك: ONE simple page to record her own voice for every Arabic line the app says (user 2026-12-07: "make it simple, I don't want to try to find things").
    One sentence at a time, the falcon's most-heard words first (voice/em/lines.json, tools/make-em-voice.py --record-list).
    Saved like her other sentence recordings: locked in the family's qimg section, ov["v:em"][text]. emirati.js plays them in every lesson and game. */
-let sayL=null,sayI=0,sayF="todo",sayQ="",sayA=null;
+let sayL=null,sayF="todo",sayQ="",sayA=null,sayR=null;
 function sayOpen(){let o=$("sayPg");if(!o){o=document.createElement("div");o.id="sayPg";o.dir="rtl";
-  o.style.cssText="position:fixed;inset:0;z-index:150;background:linear-gradient(#fff8ec,#fbe6c0);display:flex;flex-direction:column;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;color:#13275a;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))";
+  o.style.cssText="position:fixed;inset:0;z-index:150;background:linear-gradient(#fff8ec,#fbe6c0);display:flex;flex-direction:column;font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;color:#13275a;padding:calc(12px + env(safe-area-inset-top)) 16px 0";
   o.innerHTML=`<style>
 #sayPg .top{display:flex;align-items:center;gap:12px}#sayPg h2{margin:0;font-size:26px;flex:1}
-#sayPg .x{border:0;border-radius:999px;background:#fff;box-shadow:0 4px 0 #e0bf86;font:800 18px 'Baloo Bhaijaan 2',system-ui;padding:10px 18px;color:#13275a;cursor:pointer}
-#sayPg .pr{margin:10px 0 6px;font-weight:800;font-size:18px}#sayPg .tr{height:12px;border-radius:99px;background:#eadcbf;overflow:hidden}#sayPg .tr div{height:100%;background:linear-gradient(90deg,#12a594,#2cc2ae);border-radius:99px}
-#sayPg .fl{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;align-items:center}#sayPg .fl button{border:0;border-radius:999px;padding:9px 16px;font:800 16px 'Baloo Bhaijaan 2',system-ui;background:#fff;color:#13275a;box-shadow:0 3px 0 #e0bf86;cursor:pointer}
+#sayPg .x{flex:none;min-width:0;width:auto;height:auto;border:0;border-radius:999px;background:#fff;box-shadow:0 4px 0 #e0bf86;font:800 18px 'Baloo Bhaijaan 2',system-ui;padding:10px 18px;color:#13275a;cursor:pointer}
+#sayPg .syp{margin:10px 0 6px;font-weight:800;font-size:18px}#sayPg .tr{height:12px;border-radius:99px;background:#eadcbf;overflow:hidden}#sayPg .tr div{height:100%;background:linear-gradient(90deg,#12a594,#2cc2ae);border-radius:99px}
+#sayPg .fl{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;align-items:center}#sayPg .fl button{flex:none;min-width:0;width:auto;height:auto;border:0;border-radius:999px;padding:9px 16px;font:800 16px 'Baloo Bhaijaan 2',system-ui;background:#fff;color:#13275a;box-shadow:0 3px 0 #e0bf86;cursor:pointer}
 #sayPg .fl button.on{background:#13275a;color:#fff;box-shadow:0 3px 0 #000}#sayPg .fl input{flex:1;min-width:140px;border:2px solid #e0bf86;border-radius:999px;padding:9px 16px;font:700 16px 'Baloo Bhaijaan 2',system-ui;background:#fff}
-#sayPg .card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;border-radius:30px;box-shadow:0 8px 0 #e0bf86;padding:20px;min-height:0;overflow:auto}
-#sayPg .tag{font-size:15px;font-weight:800;opacity:.7}#sayPg .t{font-size:clamp(28px,6vw,52px);font-weight:800;line-height:1.5;text-align:center}
-#sayPg .ok{background:#e3f7ea;color:#1f7a45;border-radius:999px;padding:4px 14px;font-weight:800}
-#sayPg .row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
-#sayPg .rec{border:0;border-radius:999px;padding:18px 40px;font:800 26px 'Baloo Bhaijaan 2',system-ui;background:#ff3b5c;color:#fff;box-shadow:0 6px 0 #b8203c;cursor:pointer}
-#sayPg .pl{border:0;border-radius:999px;padding:16px 28px;font:800 22px 'Baloo Bhaijaan 2',system-ui;background:#12a594;color:#fff;box-shadow:0 6px 0 #075d58;cursor:pointer}
-#sayPg .del{border:0;background:none;font:700 15px 'Baloo Bhaijaan 2',system-ui;color:#9a6;cursor:pointer;text-decoration:underline;color:#8a6a3a}
-#sayPg .nav{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}#sayPg .nav button{border:0;border-radius:999px;padding:14px 26px;font:800 20px 'Baloo Bhaijaan 2',system-ui;background:#fff;color:#13275a;box-shadow:0 4px 0 #e0bf86;cursor:pointer}#sayPg .nav button[disabled]{opacity:.35}
-#sayPg .nav span{font-weight:800;opacity:.7}</style>
+#sayPg .sys{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+#sayPg .syg{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:#13275a;color:#fff;border-radius:16px;padding:10px 16px;margin:14px 0 8px;font-weight:800;font-size:19px;cursor:pointer}
+#sayPg .syg b{flex:1}#sayPg .syg span{font-size:15px;opacity:.85}#sayPg .syg i{font-style:normal;transition:transform .2s}#sayPg .syg.shut i{transform:rotate(90deg)}
+#sayPg .syl{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;box-shadow:0 3px 0 #e8d3aa;padding:8px 10px 8px 12px;margin:0 0 8px;border:2px solid transparent}
+#sayPg .syl.syk{background:#eaf8ef;box-shadow:0 3px 0 #b9e2c6}#sayPg .syl.live{border-color:#ff3b5c;background:#fff0f3}
+#sayPg .syl .syt{flex:1;font-size:clamp(19px,3.6vw,26px);font-weight:800;line-height:1.55}#sayPg .syl .syt small{display:block;font-size:13px;opacity:.6;font-weight:700}
+#sayPg .syl .syc{color:#1f7a45;font-size:22px;font-weight:900;width:22px;text-align:center}
+#sayPg .syl button{border:0!important;border-radius:999px!important;width:52px;height:52px;min-width:0;flex:none;font-size:20px;line-height:1;padding:0!important;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+#sayPg .syl .syR{background:#ff3b5c;color:#fff;box-shadow:0 4px 0 #b8203c}#sayPg .syl.live .syR{background:#13275a;box-shadow:0 4px 0 #000;animation:pulse 1s infinite}
+#sayPg .syl .syP{background:#12a594;color:#fff;box-shadow:0 4px 0 #075d58}#sayPg .syl .syD{background:none;width:38px;font-size:18px;opacity:.55}
+#sayPg .sym{font-size:24px;font-weight:800;text-align:center;padding:40px 10px}</style>
 <div class="top"><h2>🎤 سجّلي صوتك</h2><button class="x" id="sayX">✕ إغلاق</button></div>
-<div class="pr" id="sayPr"></div><div class="tr"><div id="sayBar"></div></div>
+<div class="syp" id="sayPr"></div><div class="tr"><div id="sayBar"></div></div>
 <div class="fl"><button data-f="todo">الناقص</button><button data-f="done">اللي سجّلته</button><button data-f="all">الكل</button><input id="sayS" type="search" placeholder="🔍 ابحثي عن جملة"></div>
-<div class="card" id="sayC"></div>
-<div class="nav"><button id="sayN">التالي ⬅️</button><span id="sayP"></span><button id="sayB">➡️ السابق</button></div>`;
+<div class="sys" id="sayC"></div>`;
   document.body.appendChild(o);
-  $("sayX").onclick=()=>{o.style.display="none";if(sayA)sayA.pause();if(location.hash==="#say")history.replaceState(null,"",location.pathname+location.search)};
-  o.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{sayF=b.dataset.f;sayI=0;sayDraw()});
-  $("sayS").oninput=e=>{sayQ=e.target.value.trim();sayI=0;sayDraw()};
-  $("sayN").onclick=()=>{sayI++;sayDraw()};$("sayB").onclick=()=>{sayI--;sayDraw()}}
+  $("sayX").onclick=()=>{if(sayR&&sayR.rec.state==="recording")sayR.rec.stop();o.style.display="none";if(sayA)sayA.pause();if(location.hash==="#say")history.replaceState(null,"",location.pathname+location.search)};
+  o.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{sayF=b.dataset.f;sayDraw()});
+  $("sayS").oninput=e=>{sayQ=e.target.value.trim();sayDraw()}}
   o.style.display="flex";sayDraw()}
 const sayOV=()=>{const Q=ownQ()||{},O=(Q.ov||{});const g=s=>O["v:"+s]||{};return x=>g(x.s||"em")[x.t]};/* each line's own set: "long" for حروفي's long sounds, "em" for everything else */
+function sayProg(){const OV=sayOV(),n=sayL.filter(x=>OV(x)).length;$("sayPr").textContent=`سجّلتِ ${AD(n)} من ${AD(sayL.length)} جملة`;$("sayBar").style.width=(n/Math.max(1,sayL.length)*100)+"%";
+  document.querySelectorAll("#sayPg .syg").forEach(h=>{const G=sayL.filter(x=>x.w===h.dataset.w);h.querySelector("span").textContent=`${AD(G.filter(x=>OV(x)).length)} / ${AD(G.length)}`})}
+/* user 2026-12-09: all the sentences and words on one page, not one card at a time */
 async function sayDraw(){const C=$("sayC");document.querySelectorAll("#sayPg [data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===sayF));
-  if(!NAJMA.hasKey()||typeof FID==="undefined"||!FID){C.innerHTML='<div class="t" style="font-size:24px">🔑 افتحي صفحة الوالدين برمز العائلة أولًا</div>';return}
-  if(!sayL){C.innerHTML='<div class="t">⏳</div>';try{sayL=await (await fetch("voice/em/lines.json",{cache:"no-store"})).json()}catch(e){sayL=[]}}
-  const OV=sayOV(),n=sayL.filter(x=>OV(x)).length;$("sayPr").textContent=`سجّلتِ ${AD(n)} من ${AD(sayL.length)} جملة`;$("sayBar").style.width=(n/Math.max(1,sayL.length)*100)+"%";
-  const L=sayL.filter(x=>(sayF==="all"||(sayF==="done")===!!OV(x))&&(!sayQ||x.t.includes(sayQ)));
-  if(!L.length){C.innerHTML=`<div class="t" style="font-size:28px">${sayF==="todo"&&!sayQ?"🎉 سجّلتِ كل الجمل!":"ما في جمل هني"}</div>`;$("sayP").textContent="";$("sayN").disabled=$("sayB").disabled=true;return}
-  sayI=Math.max(0,Math.min(sayI,L.length-1));const x=L[sayI],has=!!OV(x),SET=x.s||"em";
-  $("sayP").textContent=`${AD(sayI+1)} / ${AD(L.length)}`;$("sayN").disabled=sayI>=L.length-1;$("sayB").disabled=sayI<=0;
-  C.innerHTML=`<div class="tag">📍 ${esc(x.w)}${x.g==="f"?" · 👧 للبنات":x.g==="m"?" · 👦 للأولاد":""}</div><div class="t">${esc(x.t)}</div>${has?'<div class="ok">✓ مسجّل بصوتك</div>':""}
-    <div class="row"><button class="rec" id="sayR">${has?"🎤 سجّلي من جديد":"🎤 سجّلي"}</button>${has?'<button class="pl" id="sayM">▶️ اسمعي</button>':""}</div>${has?'<button class="del" id="sayD">حذف التسجيل</button>':""}`;
-  $("sayR").onclick=e=>qRecord(e.target,async u=>{const QQ=qSec();QQ.ov=QQ.ov||{};QQ.ov["v:"+SET]=QQ.ov["v:"+SET]||{};QQ.ov["v:"+SET][x.t]=u.enc;qPlain["v"+SET+x.t]=u.url;if(QQ.vpick)delete QQ.vpick[SET+"|"+x.t];
-      if(sayA)sayA.pause();sayA=new Audio(u.url);sayA.play().catch(()=>{});
-      /* saved: next sentence (in "الناقص" this one leaves the list, so the same number is the next one) */
-      setTimeout(()=>{if(sayF!=="todo")sayI++;sayDraw()},1200)},x.t);
-  const m=$("sayM");if(m)m.onclick=async()=>{const u=await qDec("v"+SET+x.t,OV(x));if(u){if(sayA)sayA.pause();sayA=new Audio(u);sayA.play().catch(()=>{})}};
-  const d=$("sayD");if(d)d.onclick=()=>{if(!confirm("حذف تسجيلك لهذه الجملة؟"))return;const QQ=qSec();if(QQ.ov&&QQ.ov["v:"+SET])delete QQ.ov["v:"+SET][x.t];delete qPlain["v"+SET+x.t];saveS();sayDraw()}}
+  if(!NAJMA.hasKey()||typeof FID==="undefined"||!FID){C.innerHTML='<div class="sym">🔑 افتحي صفحة الوالدين برمز العائلة أولًا</div>';return}
+  if(!sayL){C.innerHTML='<div class="sym">⏳</div>';try{sayL=await (await fetch("voice/em/lines.json",{cache:"no-store"})).json()}catch(e){sayL=[]}}
+  const OV=sayOV(),L=sayL.filter(x=>(sayF==="all"||(sayF==="done")===!!OV(x))&&(!sayQ||x.t.includes(sayQ)));
+  C.innerHTML="";C.scrollTop=0;
+  if(!L.length){C.innerHTML=`<div class="sym">${sayF==="todo"&&!sayQ?"🎉 سجّلتِ كل الجمل!":"ما في جمل هني"}</div>`;sayProg();return}
+  const groups=[];L.forEach(x=>{let g=groups.find(g=>g.w===x.w);if(!g)groups.push(g={w:x.w,L:[]});g.L.push(x)});
+  const fr=document.createDocumentFragment();
+  groups.forEach(g=>{const h=document.createElement("div");h.className="syg";h.dataset.w=g.w;h.innerHTML=`<i>▾</i><b>📍 ${esc(g.w)}</b><span></span>`;
+    const box=document.createElement("div");h.onclick=()=>{const s=box.style.display==="none";box.style.display=s?"":"none";h.classList.toggle("shut",!s)};
+    g.L.forEach(x=>box.appendChild(sayRow(x)));fr.appendChild(h);fr.appendChild(box)});
+  C.appendChild(fr);sayProg()}
+function sayRow(x){const r=document.createElement("div");r.className="syl";r._x=x;sayFill(r);return r}
+function sayFill(r){const x=r._x,has=!!sayOV()(x),SET=x.s||"em";r.classList.toggle("syk",has);
+  r.innerHTML=`<span class="syc">${has?"✓":""}</span><div class="syt">${esc(x.t)}${x.g==="f"?"<small>👧 للبنات</small>":x.g==="m"?"<small>👦 للأولاد</small>":""}</div>${has?'<button class="syD" title="حذف التسجيل">🗑️</button><button class="syP" title="اسمعي">▶️</button>':""}<button class="syR" title="سجّلي">🎤</button>`;
+  r.querySelector(".syR").onclick=()=>sayRecord(r);
+  const p=r.querySelector(".syP");if(p)p.onclick=async()=>{const u=await qDec("v"+SET+x.t,sayOV()(x));if(u){if(sayA)sayA.pause();sayA=new Audio(u);sayA.play().catch(()=>{})}};
+  const d=r.querySelector(".syD");if(d)d.onclick=()=>{if(!confirm("حذف تسجيلك لهذه الجملة؟"))return;const QQ=qSec();if(QQ.ov&&QQ.ov["v:"+SET])delete QQ.ov["v:"+SET][x.t];delete qPlain["v"+SET+x.t];saveS();sayFill(r);sayProg()}}
+/* tap 🎤 to start, tap ⏹️ to stop: saved straight away, no pop-up; then the next un-recorded line scrolls into view */
+async function sayRecord(r){if(sayR){const same=sayR.row===r;if(sayR.rec.state==="recording")sayR.rec.stop();if(same)return}
+  const x=r._x,SET=x.s||"em";if(sayA)sayA.pause();
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}),ch=[],rec=new MediaRecorder(st,{audioBitsPerSecond:32000});
+    sayR={rec,row:r};r.classList.add("live");r.querySelector(".syR").textContent="⏹️";
+    const tm=setTimeout(()=>{if(rec.state==="recording")rec.stop()},60000);
+    rec.ondataavailable=e=>ch.push(e.data);
+    rec.onstop=async()=>{clearTimeout(tm);st.getTracks().forEach(t=>t.stop());if(sayR&&sayR.rec===rec)sayR=null;r.classList.remove("live");
+      const bl=new Blob(ch,{type:rec.mimeType||"audio/mp4"});if(bl.size<800){sayFill(r);return}
+      const url=await new Promise(q=>{const f=new FileReader();f.onload=()=>q(f.result);f.readAsDataURL(bl)});
+      try{const QQ=qSec();QQ.ov=QQ.ov||{};QQ.ov["v:"+SET]=QQ.ov["v:"+SET]||{};QQ.ov["v:"+SET][x.t]=await NAJMA.encrypt(url);qPlain["v"+SET+x.t]=url;if(QQ.vpick)delete QQ.vpick[SET+"|"+x.t];saveS()}catch(e){alert("أدخلي رمز العائلة أولًا");sayFill(r);return}
+      sayFill(r);sayProg();
+      const rows=[...document.querySelectorAll("#sayPg .syl")],nx=rows.slice(rows.indexOf(r)+1).find(e=>!e.classList.contains("syk")&&e.offsetParent);
+      if(nx)nx.scrollIntoView({behavior:"smooth",block:"center"})};
+    rec.start()}catch(e){alert("اسمحي للمايكروفون: Settings ← Safari ← Microphone")}}
 /* the one big entry: a button in the top menu, and parent.html#say opens it straight away */
 {const nv=document.querySelector("nav");if(nv){const b=document.createElement("button");b.textContent="🎤 سجّلي صوتك";b.style.cssText="background:#ff3b5c;color:#fff";b.onclick=sayOpen;nv.prepend(b)}}
 if(location.hash==="#say"){let tries=0;const go=()=>{if(typeof FID!=="undefined"&&FID)sayOpen();else if(tries++<360)setTimeout(go,500)};setTimeout(go,800)}
